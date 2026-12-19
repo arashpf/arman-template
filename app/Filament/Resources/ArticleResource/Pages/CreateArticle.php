@@ -15,9 +15,11 @@ class CreateArticle extends CreateRecord
         if (empty($data['cover_media_id'])) {
             $data['cover_media_id'] = null;
         }
+
         if (empty($data['published_at'])) {
             $data['published_at'] = null;
         }
+
         return $data;
     }
 

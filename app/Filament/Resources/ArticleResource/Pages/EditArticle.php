@@ -9,7 +9,6 @@ use Filament\Resources\Pages\EditRecord;
 class EditArticle extends EditRecord
 {
     protected static string $resource = ArticleResource::class;
-
     protected string | \Filament\Support\Enums\Width | null $maxContentWidth = 'full';
 
     protected function getHeaderActions(): array

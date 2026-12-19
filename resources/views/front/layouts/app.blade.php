@@ -17,6 +17,7 @@
                 <a href="#about">درباره ما</a>
                 <a href="#contact">تماس با ما</a>
                 <a href="{{ route('articles.index') }}">مقالات</a>
+                 <a href="{{ route('products.index') }}">محصولات</a>
             </nav>
         </div>
     </header>
