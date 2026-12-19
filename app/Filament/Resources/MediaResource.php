@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\MediaResource\Pages;
 use App\Models\Media;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -37,17 +38,21 @@ class MediaResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id')->label('شناسه'),
-                Tables\Columns\ImageColumn::make('url')->label('پیش‌نمایش')->height(50),
-                Tables\Columns\TextColumn::make('filename')->label('نام فایل'),
-                Tables\Columns\TextColumn::make('mime_type')->label('نوع'),
-                Tables\Columns\TextColumn::make('size')
-                    ->label('حجم')
-                    ->formatStateUsing(fn ($state) => number_format($state / 1024, 1) . ' KB'),
-                Tables\Columns\TextColumn::make('created_at')->label('تاریخ')->dateTime('Y-m-d'),
-            ])
+    Tables\Columns\TextColumn::make('id')->label('شناسه'),
+
+    Tables\Columns\ImageColumn::make('preview')
+        ->label('پیش‌نمایش')
+        ->getStateUsing(fn (Media $record) => asset('storage/' . $record->path))
+        ->height(50),
+    Tables\Columns\TextColumn::make('filename')->label('نام فایل'),
+    Tables\Columns\TextColumn::make('mime_type')->label('نوع'),
+    Tables\Columns\TextColumn::make('size')
+        ->label('حجم')
+        ->formatStateUsing(fn ($state) => number_format($state / 1024, 1) . ' KB'),
+    Tables\Columns\TextColumn::make('created_at')->label('تاریخ')->dateTime('Y-m-d'),
+])
             ->actions([
-                Tables\Actions\Action::make('copy_url')
+                Actions\Action::make('copy_url')
                     ->label('کپی URL')
                     ->icon('heroicon-o-clipboard')
                     ->action(function (Media $record) {
@@ -56,7 +61,7 @@ class MediaResource extends Resource
                             ->success()
                             ->send();
                     }),
-                Tables\Actions\DeleteAction::make()
+                Actions\DeleteAction::make()
                     ->before(function (Media $record) {
                         Storage::disk($record->disk)->delete($record->path);
                     }),

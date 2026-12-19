@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\Media\Pages;
+namespace App\Filament\Resources\MediaResource\Pages;
 
-use App\Filament\Resources\Media\MediaResource;
+use App\Filament\Resources\MediaResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 

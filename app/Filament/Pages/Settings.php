@@ -9,6 +9,8 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 
 class Settings extends Page implements HasForms
 {
@@ -32,9 +34,9 @@ class Settings extends Page implements HasForms
         $this->form->fill($values);
     }
 
-    public function form(Forms\Form $form): Forms\Form
+    public function form(Schema $schema): Schema
     {
-        $schema = [];
+        $schemaArray = [];
 
         foreach (config('site_settings') as $group => $fields) {
             $section = [];
@@ -55,10 +57,10 @@ class Settings extends Page implements HasForms
                 };
                 $section[] = $field;
             }
-            $schema[] = Forms\Components\Section::make($group)->schema($section);
+            $schemaArray[] = Section::make($group)->schema($section);
         }
 
-        return $form->schema($schema)->statePath('data');
+        return $schema->components($schemaArray)->statePath('data');
     }
 
     public function save(): void

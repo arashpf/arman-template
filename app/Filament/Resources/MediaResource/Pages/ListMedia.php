@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Resources\Media\Pages;
 
-use App\Filament\Resources\Media\MediaResource;
+namespace App\Filament\Resources\MediaResource\Pages;
+
+use App\Filament\Resources\MediaResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
