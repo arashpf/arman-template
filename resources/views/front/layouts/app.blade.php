@@ -16,6 +16,7 @@
             <nav class="flex gap-4 text-sm">
                 <a href="#about">درباره ما</a>
                 <a href="#contact">تماس با ما</a>
+                <a href="{{ route('articles.index') }}">مقالات</a>
             </nav>
         </div>
     </header>
