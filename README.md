@@ -1,59 +1,180 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# آرمان (Arman / PHP-Press)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+آرمان «مادر ساخت سایت» شماست: CMS فارسی و راست‌چین بر پایه **PHP و Laravel 12** با پنل **Filament 5**، بدون React و بدون فریم‌ورک جاوااسکریپت. با پروفایل‌های صنعتی، شرکتی، فروشگاهی، پزشکی، رستورانی، آموزشی، وبلاگی و لندینگ، برای هر مشتری سایت شخصی‌سازی‌شده تحویل می‌دهید؛ شرکت صنعتی به‌صورت پیش‌فرض استعلام قیمت می‌گیرد، اما در نسخه ۴ هر سایتی با هر پروفایلی می‌تواند سبد خرید، پرداخت، استعلام و رزرو را جداگانه و هم‌زمان فعال و شخصی‌سازی کند.
 
-## About Laravel
+## امکانات
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**هسته CMS و ساخت سایت**
+- پروفایل یک‌کلیکی صنعت: صنعتی، شرکتی، فروشگاهی، کاتالوگ/استعلام، پزشکی، رستوران، آموزشی، وبلاگ و لندینگ
+- تجارت شخصی‌سازی‌پذیر برای هر سایت: سبد، استعلام/RFQ، رزرو، نمایش قیمت و پرداخت آنلاین به‌صورت مستقل و هم‌زمان، با تنظیمات سبد و تسویه و فیلدهای تسویه
+- برگه‌ها، مقالات، محصولات، نمونه‌کار، تیم، FAQ، گواهی، خدمات و انواع محتوای سفارشی
+- صفحه‌ساز بلوکی با ظاهر اختصاصی هر بلوک، بلوک قابل استفاده مجدد، قالب برگه آماده و کپی برگه
+- شخصی‌ساز گرافیک و برند با پالت آماده، حالت تیره، هدر/فوترساز و پیش‌نمایش زنده مدیر
+- منوساز، کتابخانه رسانه، نصب‌کننده تحت وب و دستور نصب با پروفایل
+- چک‌لیست شروع سریع، خروجی/ورودی JSON برای کلون‌کردن سایت و ابزار ساخت قالب/ماژول/بلوک
+- نقش‌ها: مدیر، ویراستار محتوا، مدیر فروشگاه، نویسنده، مشتری
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**فروشگاه و ماژول‌ها**
+- سبد خرید شخصی‌سازی‌پذیر، تسویه با فیلد دلخواه، سفارش، موجودی، کوپن، ارسال وزنی/شهری، مالیات و فاکتور چاپی
+- انواع محصول فیزیکی/دیجیتال/خدمت/دوره/اشتراک/متغیر، قیمت B2B و پلکانی و حراج زمان‌دار
+- پرداخت زیبال، آفلاین با رسید، پرداخت در محل، بیعانه و اقساط
+- پرداخت زیبال با مرچنت رمزنگاری‌شده، callback و verify و جلوگیری از پرداخت تکراری
+- حساب مشتری و «سفارش‌های من» جدا از پنل مدیریت
+- سیستم ماژول قابل روشن/خاموش از پنل: وبلاگ، فروشگاه، استعلام، نمونه‌کار، تیم، FAQ، گواهی، رزرو، فرم‌ساز، خبرنامه، نظرات، محتوای سفارشی، API و چندسایته
+- فرم‌ساز دلخواه، خبرنامه با تأیید ایمیلی و نظرات با تأیید مدیر
+- CRM لید یکپارچه، وب‌هوک خروجی با امضای HMAC، قالب ایمیل قابل ویرایش و چندزبانه فارسی/انگلیسی
+- تحلیل‌گر سئو، اسکیمای ساخت‌یافته، اندازه‌های تصویر و کش صفحه مهمان، قفل ورود و تأیید دو مرحله‌ای مدیر
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**بهره‌برداری**
+- بکاپ و بازگردانی، بررسی و اجرای به‌روزرسانی از CLI با بکاپ قبل از اجرا
+- ریدایرکت‌ساز 301/302 و لاگ فعالیت پنل
+- REST API خواندنی عمومی و نوشتن با توکن
+- چندسایته بر اساس دامنه برای محتوای اصلی
+- مستندات کامل فارسی در پوشه `docs/`
 
-## Learning Laravel
+## نسخه ۵
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- صفحه‌ساز بصری با درگ‌ودراپ بلوک‌ها در پیش‌نمایش مدیر و ویرایش سریع متن
+- نصب امن ماژول از ZIP با قرنطینه، اسکن الگوهای خطرناک و فعال‌سازی جدا توسط مدیر ارشد
+- چندزبانه با پیشوند `/en`، سوییچر زبان و hreflang
+- نقش مدیر به‌ازای هر سایت در چندسایته و QR داخلی تأیید دومرحله‌ای
+- کیف پول مشتری، کارت هدیه، امتیاز وفاداری، مقایسه محصول و دانلود دیتاشیت صنعتی
+- ورود/خروجی CSV محصول و موجودی، ویرایش گروهی و هشدار موجودی کم
+- CRM با خط لوله فروش، وظیفه پیگیری، کمپین ایمیل و اتوماسیون
+- آنالیتیکس داخلی حریم‌خصوصی‌محور بدون کوکی ردیابی
+- ماژول دوره آموزشی، رستوران و سفارش سر میز، تقویم رزرو و درخواست مشاوره
+- دستیار محتوای هوش مصنوعی اختیاری و خاموش به‌صورت پیش‌فرض، فقط پیش‌نویس با تأیید انسان
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+راهنمای کامل: `docs/v5-fa.md`
 
-## Laravel Sponsors
+## نسخه ۶
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- ممیزی و سخت‌سازی مجوزها: Policy برای همه ریسورس‌ها و نقش هر سایت در چندسایته
+- گارد SSRF برای وب‌هوک، هوش مصنوعی، بررسی نسخه و درگاه زیبال
+- لودر کنترل‌شده ماژول ZIP با قرنطینه، اسکن، تأیید اعتماد و checksum
+- تجارت لبه واقعی: قفل موجودی، idempotency پرداخت، لغو و برگشت کامل، شماره فاکتور ترتیبی و گزارش مغایرت پرداخت
+- دوره پولی متصل به درگاه، QR و پرداخت سر میز رستوران، کمپین ایمیل HTML با آمار حریم‌خصوصی‌محور و انقضای امتیاز وفاداری
+- جستجوی چندوجهی و پیشنهاد زنده، واردکننده محتوای وردپرس از XML
+- ویزارد راه‌اندازی سایت مشتری، PWA قابل خاموش‌کردن، اعلان داخل پنل، سلامت عمیق و بکاپ راستی‌آزمایی‌شده
 
-### Premium Partners
+راهنمای کامل: `docs/v6-fa.md`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## نسخه ۷
 
-## Contributing
+- کتابخانه قالب با ۳ قالب جدید: صنعتی کارخانه‌ای، پزشکی/خدماتی و فروشگاهی مدرن (جمعاً ۶ قالب) + ۳ پالت جدید
+- خروجی/ورودی JSON تنظیمات قالب از شخصی‌ساز و پیش‌نمایش موبایل/تبلت/دسکتاپ
+- الگوهای آماده صفحه برای صنایع، بلوک شرطی (ماژول/زبان/دستگاه) و کپی استایل بلوک در صفحه‌ساز
+- داشبورد مدیر: دستور سریع، راهنمای تعاملی راه‌اندازی و تنظیم نمایش ویجت‌ها
+- حالت تاریک یکدست با سوییچ در هدر؛ ایمیل و فاکتور هماهنگ با رنگ برند
+- استقرار Docker آماده (nginx + php-fpm + MySQL + Redis + queue + scheduler) و مستند OpenAPI
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+راهنمای کامل: `docs/v7-fa.md` و استقرار: `docs/deployment-v7-fa.md` و API: `docs/openapi.json`
 
-## Code of Conduct
+## نسخه ۸
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- قیمت‌گذاری پویا سیم‌کشی‌شده به سبد، تسویه، اسنپ‌شات سفارش، فاکتور و گزارش فروش
+- اشتراک دوره‌ای با شارژ خودکار توکنی، تلاش مجدد، دوره ارفاقی و حالت دستی؛ تسویه جزئی فروشنده و برگشت کمیسیون
+- ویوی Blade اختصاصی صنایع (املاک، کلینیک، آموزش، رستوران، صنعتی) با سئو و چندزبانه و سازگاری JSON قبلی
+- اسکن عمیق ماژول ZIP با تحلیل توکن PHP و مجوزهای درخواستی و تأیید مدیر
+- حسابداری دوطرفه، انبارداری و سود واقعی، ارسال حرفه‌ای و برچسب و رهگیری
+- اعلان یکپارچه پیامک/ایمیل/پنل/Push، آزمایش A/B و پرچم قابلیت، جستجوی فارسی بهتر و پیشنهاد
+- پیش‌نمایش تصویری قالب، راهنمای ساخت اولین سایت، میانبر کیبورد پنل، بودجه عملکرد و حریم خصوصی و پاک‌سازی داده
 
-## Security Vulnerabilities
+راهنمای کامل: `docs/v8-fa.md` و تجارت: `docs/v8-commerce-fa.md` و فرانت/صنایع: `docs/v8-front-fa.md`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## پیش‌نیازها
 
-## License
+- PHP 8.2 یا بالاتر با افزونه‌های معمول Laravel (mbstring, xml, sqlite3/pdo_sqlite یا pdo_mysql, gd, zip, intl)
+- Composer 2
+- Node.js 20 یا بالاتر و npm (فقط برای build فرانت‌اند)
+- دیتابیس SQLite برای شروع سریع یا MySQL/MariaDB برای production
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## نصب سریع (لوکال)
+
+```bash
+git clone https://github.com/arashpf/arman-template.git
+cd arman-template
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+npm install
+npm run build
+php artisan arman:install --profile=industrial
+php artisan serve
+```
+
+در ویندوز به‌جای `cp` از `copy .env.example .env` و به‌جای `touch` از دستور زیر استفاده کنید:
+
+```powershell
+New-Item -ItemType File database\database.sqlite -Force
+```
+
+دستور `arman:install` مایگریشن‌ها را اجرا می‌کند، تنظیمات و منوهای پیش‌فرض و برگه «درباره ما» را می‌سازد، اولین مدیر سایت را ایجاد می‌کند و لینک `storage` را می‌سازد. پنل مدیریت در مسیر `/admin` است.
+
+برای ساخت مدیر بدون پرسش تعاملی، این مقادیر را در `.env` بگذارید و بعد از نصب، `ADMIN_PASSWORD` را حذف کنید:
+
+```dotenv
+ADMIN_NAME="نام مدیر"
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="یک-رمز-قوی-حداقل-۱۰-نویسه"
+```
+
+## متغیرهای مهم محیطی
+
+| متغیر | توضیح |
+|---|---|
+| `APP_NAME` | نام برنامه |
+| `APP_ENV` | در production برابر `production` |
+| `APP_DEBUG` | در production حتماً `false` |
+| `APP_URL` | نشانی کامل سایت، مثل `https://example.com` |
+| `APP_LOCALE` | `fa` |
+| `APP_TIMEZONE` | `Asia/Tehran` |
+| `DB_CONNECTION` | `sqlite` یا `mysql` |
+| `SESSION_SECURE_COOKIE` | روی HTTPS در production برابر `true` |
+| `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | فقط برای نصب و ساخت اولین مدیر |
+
+## توسعه
+
+```bash
+php artisan serve
+npm run dev
+php artisan test
+```
+
+ساختار مهم:
+
+- `app/Filament/` ریسورس‌ها و صفحه تنظیمات پنل مدیریت
+- `app/Models/` مدل‌های محتوا، منو، دسته‌بندی، رسانه و پیام تماس
+- `app/Http/Controllers/Front/` کنترلرهای سایت عمومی
+- `resources/views/front/` قالب Blade سایت
+- `config/site_settings.php` تعریف فیلدهای تنظیمات سایت
+- `database/migrations/` ساختار دیتابیس
+
+برای ساخت سایت مشتری جدید، از این ریپو یک نصب جدا بگیرید، تنظیمات و منو و محتوا را از پنل وارد کنید و در صورت نیاز قالب Blade را شخصی‌سازی کنید. هسته را داده‌محور نگه دارید تا بعداً چندسایته‌کردن ممکن باشد.
+
+## دیپلوی production
+
+1. کد را روی سرور بگذارید و `composer install --no-dev --optimize-autoloader` اجرا کنید.
+2. `.env` را با `APP_ENV=production`، `APP_DEBUG=false`، `APP_URL` درست و `SESSION_SECURE_COOKIE=true` تنظیم کنید.
+3. `php artisan key:generate` را فقط برای نصب تازه اجرا کنید؛ روی سایت زنده کلید را عوض نکنید، چون داده‌های رمزنگاری‌شده مثل مرچنت زیبال خوانا نمی‌شوند.
+4. `npm ci && npm run build` برای ساخت assetها.
+5. `php artisan arman:install --migrate --force` یا `php artisan migrate --force` و سیدرها.
+6. `php artisan storage:link` و دسترسی نوشتن به `storage/` و `bootstrap/cache/` برای کاربر وب‌سرور.
+7. کش production: `php artisan config:cache` و `php artisan route:cache` و `php artisan view:cache`.
+8. از دیتابیس، `storage/app/public` و فایل `.env` به‌صورت منظم بکاپ بگیرید.
+
+## امنیت
+
+- فقط نقش‌های کارکنان وارد پنل می‌شوند و تنظیمات حساس فقط برای مدیر است؛ مشتری فروشگاه هرگز وارد `/admin` نمی‌شود.
+- آپلود SVG مجاز نیست و خروجی HTML محتوا قبل از نمایش sanitize می‌شود.
+- رمز مدیر و مرچنت پرداخت را هرگز در گیت یا چت نفرستید.
+- قبل از انتشار عمومی، تست‌ها را اجرا کنید و یک نصب آزمایشی کامل روی سرور تست انجام دهید.
+
+## وضعیت پروژه
+
+نسخه ۴٫۰٫۰ آرمان: هسته CMS، پروفایل‌های صنعت، شخصی‌ساز، تجارت شخصی‌سازی‌پذیر برای هر سایت، ماژول‌ها، محتوای سفارشی، CRM لید، چندزبانه، بکاپ/به‌روزرسانی، API و چندسایته. مستندات کامل در `docs/` است؛ از `docs/commerce-v4-fa.md`، `docs/profiles-fa.md` و `docs/developer-fa.md` شروع کنید.
+
+## لایسنس
+
+لایسنس نهایی پروژه باید توسط مالکان ریپو انتخاب و فایل `LICENSE` به ریپو اضافه شود. تا آن زمان، استفاده و بازتوزیع را با مالکان هماهنگ کنید.

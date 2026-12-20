@@ -6,6 +6,81 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ---- تایپوگرافی و فاصله‌گذاری یکدست (v7) ---- */
+body { font-family: var(--font-sans); line-height: 1.8; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { line-height: 1.45; text-wrap: balance; }
+p { text-wrap: pretty; }
+img, video { max-width: 100%; height: auto; }
+::selection { background: var(--primary, #2563eb); color: #fff; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- حالت تاریک یکدست: کلاس .dark روی html (دکمه سوییچ یا تنظیم مدیر) ---- */
+html.dark body { background: #030712; color: #e5e7eb; }
+html.dark .bg-surface, html.dark .arman-card { background: #111827; color: #e5e7eb; }
+html.dark .bg-gray-50, html.dark .bg-white { background: #111827; }
+html.dark .text-gray-600, html.dark .text-gray-500 { color: #9ca3af; }
+html.dark input, html.dark select, html.dark textarea { background: #1f2937; color: #f3f4f6; border-color: #374151; }
+html.dark .border, html.dark .border-b { border-color: #374151; }
+@media (prefers-color-scheme: dark) {
+    html.auto-dark body { background: #030712; color: #e5e7eb; }
+    html.auto-dark .bg-surface, html.auto-dark .arman-card { background: #111827; color: #e5e7eb; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---- هیرو و هویت قالب‌های v7 (data-theme روی body) ---- */
+.theme-hero { padding-top: var(--section-space, 4rem); padding-bottom: var(--section-space, 4rem); }
+.theme-eyebrow { font-size: .85rem; font-weight: 700; letter-spacing: .02em; opacity: .85; margin-bottom: .75rem; }
+.theme-hero--industrial { background: linear-gradient(135deg, var(--secondary, #111827), #1f2937 60%, var(--primary, #ea580c) 160%); color: #fff; }
+.theme-hero--industrial .arman-card { background: rgb(255 255 255 / .06); color: #fff; border-color: rgb(255 255 255 / .18); }
+.theme-hero--industrial .btn-outline { border-color: #fff; color: #fff; }
+body[data-theme="industrial"] .arman-card { border-top: 3px solid var(--primary, #ea580c); }
+body[data-theme="industrial"] h1, body[data-theme="industrial"] h2 { letter-spacing: -.01em; }
+.theme-hero--medical { background: linear-gradient(180deg, color-mix(in srgb, var(--primary, #0d9488) 10%, var(--background, #f0fdfa)), var(--background, #f0fdfa)); }
+.theme-hero--medical .theme-eyebrow { color: var(--primary, #0d9488); }
+body[data-theme="medical"] .btn-primary { border-radius: 999px; }
+.theme-hero--modern-shop { background: linear-gradient(135deg, var(--secondary, #1e1b4b), var(--primary, #7c3aed)); color: #fff; }
+.theme-hero--modern-shop .theme-eyebrow { color: #fff; }
+body[data-theme="modern-shop"] .arman-card { transition: transform .18s ease, box-shadow .18s ease; }
+body[data-theme="modern-shop"] .arman-card:hover { transform: translateY(-4px); }
+
+/* ---- بلوک شرطی بر اساس دستگاه (صفحه‌ساز v7) ---- */
+@media (max-width: 767px) { .block-device-desktop, .block-device-tablet { display: none !important; } }
+@media (min-width: 768px) and (max-width: 1023px) { .block-device-mobile, .block-device-desktop { display: none !important; } }
+@media (min-width: 1024px) { .block-device-mobile, .block-device-tablet { display: none !important; } }
+
+/* ---- قاب پیش‌نمایش دستگاه در پنل/صفحه‌ساز ---- */
+.device-frame { margin-inline: auto; transition: max-width .25s ease; width: 100%; }
+.device-frame--mobile { max-width: 390px; }
+.device-frame--tablet { max-width: 768px; }
+.device-frame--desktop { max-width: 100%; }
+.device-frame iframe { width: 100%; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; }
+
+/* ---- چاپ (فاکتور و برگه‌ها) ---- */
+@media print {
+    header, footer, .no-print { display: none !important; }
+    body { background: #fff; color: #000; }
+}
+
+/* ---- دسترس‌پذیری و پولیش v8 ---- */
+:focus-visible { outline: 3px solid var(--primary, #b45309); outline-offset: 2px; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] {
+    border-color: #b91c1c; box-shadow: 0 0 0 1px #b91c1c;
+}
+html.dark input[aria-invalid="true"], html.dark select[aria-invalid="true"],
+html.dark textarea[aria-invalid="true"] { border-color: #f87171; box-shadow: 0 0 0 1px #f87171; }
+/* جدول‌های صنایع در موبایل بدون شکستن layout اسکرول می‌شوند */
+.overflow-x-auto { -webkit-overflow-scrolling: touch; }
+.overflow-x-auto table { min-width: 36rem; }
+@media (max-width: 640px) { .overflow-x-auto table { min-width: 30rem; } }
+/* حداقل هدف لمسی برای دکمه/لینک‌های اصلی */
+.btn-primary, .btn-outline { min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
+@media (forced-colors: active) {
+    :focus-visible { outline: 3px solid Highlight; }
+    .btn-primary, .btn-outline { border: 1px solid ButtonText; }
 }

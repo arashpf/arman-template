@@ -1,43 +1,41 @@
 <?php
-
 namespace App\Models;
-
+use App\Models\Concerns\BelongsToSite;
+use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\HasUniqueSlug;
+use App\Models\Concerns\LogsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Article extends Model
 {
-    protected $fillable = [
-        'title', 'slug', 'excerpt', 'body',
-        'cover_media_id', 'is_published', 'published_at',
-    ];
-
-    protected $casts = [
-        'is_published' => 'boolean',
-        'published_at' => 'datetime',
-        'cover_media_id' => 'integer',
-    ];
-
-    protected static function booted(): void
+    use HasUniqueSlug, BelongsToSite, LogsActivity, HasTranslations;
+    protected $fillable = ['title','slug','excerpt','body','cover_media_id','category_id','meta_title','meta_description','is_published','published_at','site_id'];
+    protected $casts = ['is_published'=>'boolean','published_at'=>'datetime','cover_media_id'=>'integer','category_id'=>'integer'];
+    public function cover(): BelongsTo { return $this->belongsTo(Media::class, 'cover_media_id'); }
+    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
+    public function scopePublished(Builder $query): Builder
     {
-        static::saving(function (Article $article) {
-            if (empty($article->slug)) {
-                $article->slug = Str::slug($article->title) ?: Str::random(8);
-            }
-        });
+        return $query->where('is_published', true)->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
     }
-
-    public function cover()
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->belongsTo(Media::class, 'cover_media_id');
+        return $this->morphMany(Comment::class, 'commentable')->latest();
     }
-
-    public function scopePublished($query)
+    public function getRouteKeyName(): string { return 'slug'; }
+    public function seoTitle(): string
     {
-        return $query->where('is_published', true)
-            ->where(function ($q) {
-                $q->whereNull('published_at')
-                  ->orWhere('published_at', '<=', now());
-            });
+        return (string) ($this->translated('meta_title') ?: $this->translated('title'));
+    }
+    public function seoDescription(): string
+    {
+        $text = $this->translated('meta_description') ?: $this->translated('excerpt')
+            ?: \Illuminate\Support\Str::limit(strip_tags((string) $this->translated('body')), 160);
+        return trim((string) $text);
+    }
+    public function publicUrl(): ?string
+    {
+        return $this->slug && \Illuminate\Support\Facades\Route::has('articles.show')
+            ? route('articles.show', $this->slug) : null;
     }
 }

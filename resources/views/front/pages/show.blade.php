@@ -1,0 +1,14 @@
+@extends(\App\Support\Theme::layout())
+@section('title', $page->meta_title ?: $page->title.' | '.($settings['site_name'] ?? ''))
+@section('meta_description', $page->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($page->excerpt ?? $page->body ?? ''), 160))
+@section('canonical', route('pages.show', $page->slug))
+@if($page->cover)@section('og_image', $page->cover->url)@endif
+@section('content')
+<section class="py-16"><div class="container mx-auto px-4 {{ $page->template === 'full-width' ? '' : 'max-w-3xl' }}">
+    <h1 class="text-3xl font-bold mb-6 {{ $page->template === 'landing' ? 'text-center' : '' }}">{{ $page->title }}</h1>
+    @if($page->cover)<img src="{{ $page->cover->url }}" alt="{{ $page->cover->alt ?: $page->title }}" class="w-full rounded-lg mb-8">@endif
+    @if($page->excerpt)<p class="text-gray-600 leading-8 mb-6">{{ $page->excerpt }}</p>@endif
+    <div class="leading-8 space-y-4">{!! \App\Support\HtmlSanitizer::clean($page->body) !!}</div>
+</div></section>
+@if(!empty($page->blocks))@include('front.partials.blocks', ['blocks' => $page->blocks])@endif
+@endsection

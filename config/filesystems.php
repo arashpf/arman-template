@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // v7: private files (assignment submissions, backups) must
+            // never be served directly over HTTP; controllers stream them
+            // after an ownership check.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

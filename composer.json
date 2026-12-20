@@ -1,9 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "arman/arman-template",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Arman (PHP-Press): a Persian RTL Laravel + Filament CMS starter for building client sites without React.",
+    "keywords": [
+        "laravel",
+        "filament",
+        "cms",
+        "persian",
+        "rtl",
+        "php-press"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",

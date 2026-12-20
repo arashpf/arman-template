@@ -1,0 +1,144 @@
+# آرمان v7 — استک production: nginx + php-fpm + MySQL + Redis + queue + scheduler
+# استفاده: cp .env.example .env و مقادیر واقعی را فقط در .env سرور بگذارید (نه در گیت).
+# راهنما و هشدارهای امنیتی: docs/deployment-v7-fa.md
+name: arman
+
+x-app-env: &app-env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  QUEUE_CONNECTION: redis
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  # بقیه (APP_KEY، DB_DATABASE/USERNAME/PASSWORD، REDIS_PASSWORD، MAIL_*، AWS_*) از .env خوانده می‌شود
+
+x-app: &app
+  build: .
+  image: arman:7
+  env_file: .env
+  environment: *app-env
+  volumes:
+    - app-storage:/var/www/html/storage/app
+  restart: unless-stopped
+
+services:
+  web:
+    # همان تصویر app (nginx داخلش هست) تا فایل‌های public/build دقیقاً هم‌نسخه کد باشند
+    build: .
+    image: arman:7
+    command: ["nginx", "-g", "daemon off;"]
+    env_file: .env
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      # پشت ریورس‌پروکسی/TLS خودتان بگذارید؛ مستقیم روی اینترنت با HTTP خام نگذارید
+      - "${ARMAN_HTTP_PORT:-8080}:8080"
+    volumes:
+      - app-storage:/var/www/html/storage/app:ro
+    configs:
+      - source: nginx-site
+        target: /etc/nginx/conf.d/default.conf
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    environment:
+      <<: *app-env
+      ARMAN_RUN_MIGRATIONS: "${ARMAN_RUN_MIGRATIONS:-false}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--queue=default,mail,webhooks", "--tries=3", "--timeout=120", "--sleep=3"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "artisan", "queue:monitor", "default", "--max=1000"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  db:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-arman}"
+      MYSQL_USER: "${DB_USERNAME:-arman}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD را در .env تنظیم کنید}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD را در .env تنظیم کنید}"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # پورت دیتابیس عمداً منتشر نمی‌شود؛ فقط داخل شبکه compose در دسترس است
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD را در .env تنظیم کنید}"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  app-storage:
+  db-data:
+  redis-data:
+
+configs:
+  nginx-site:
+    content: |
+      server {
+          listen 8080;
+          server_name _;
+          root /var/www/html/public;
+          index index.php;
+          charset utf-8;
+          client_max_body_size 32m;
+          location / { try_files $$uri $$uri/ /index.php?$$query_string; }
+          location = /favicon.ico { access_log off; log_not_found off; }
+          location = /robots.txt  { access_log off; log_not_found off; }
+          location ~ \.php$$ {
+              fastcgi_pass app:9000;
+              fastcgi_index index.php;
+              include fastcgi_params;
+              fastcgi_param SCRIPT_FILENAME $$realpath_root$$fastcgi_script_name;
+              fastcgi_param DOCUMENT_ROOT $$realpath_root;
+          }
+          location ~ /\.(?!well-known).* { deny all; }
+          add_header X-Content-Type-Options nosniff;
+          add_header X-Frame-Options SAMEORIGIN;
+          add_header Referrer-Policy strict-origin-when-cross-origin;
+      }

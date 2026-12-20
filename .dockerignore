@@ -1,0 +1,22 @@
+# هرگز داخل تصویر production نرود: سکرت، وابستگی محلی، خروجی تست
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+.git
+.github
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*
+public/build
+public/hot
+tests
+phpunit.xml
+*.zip
+*.patch
+.DS_Store
+.idea
+.vscode
