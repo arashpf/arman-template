@@ -12,6 +12,7 @@ class PageResource extends Resource
     protected static ?string $model = Page::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document';
     protected static ?string $navigationLabel = 'برگه‌ها'; protected static ?string $modelLabel = 'برگه';
+    protected static string|\UnitEnum|null $navigationGroup = 'صفحه‌ها و منوها';
     protected static ?string $slug = 'pages'; protected static ?int $navigationSort = 1;
     public static function form(Schema $schema): Schema { return $schema->components([Section::make()->columnSpanFull()->schema([
         Forms\Components\TextInput::make('title')->label('عنوان')->required()->maxLength(190)->validationAttribute('عنوان'),

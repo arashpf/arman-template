@@ -17,7 +17,7 @@ class AiDraftResource extends Resource
     protected static ?string $modelLabel = 'پیش‌نویس AI';
     protected static ?string $slug = 'ai-drafts';
     protected static ?int $navigationSort = 39;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool
     {
         // Visible when the assistant is on, or while drafts await review.

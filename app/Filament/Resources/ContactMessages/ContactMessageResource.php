@@ -9,6 +9,7 @@ class ContactMessageResource extends Resource
     protected static ?string $model = ContactMessage::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope';
     protected static ?string $navigationLabel = 'پیام‌های تماس'; protected static ?string $modelLabel = 'پیام تماس';
+    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
     protected static ?string $slug = 'contact-messages'; protected static ?int $navigationSort = 8;
     public static function getNavigationBadge(): ?string { $n=ContactMessage::where('is_read',false)->count(); return $n? (string)$n : null; }
     public static function form(Schema $schema): Schema { return $schema->components([

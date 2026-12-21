@@ -20,7 +20,7 @@ class ProductQuoteResource extends Resource
     protected static ?string $modelLabel = 'استعلام قیمت';
     protected static ?string $slug = 'product-quotes';
     protected static ?int $navigationSort = 15;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروش و استعلام';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
 
     /**
      * Admin/shop manager (and editors who already handled quotes) keep access

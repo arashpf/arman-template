@@ -16,7 +16,7 @@ class SiteProfile extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
     protected static ?string $navigationLabel = 'پروفایل سایت';
     protected static ?string $title = 'پروفایل نوع سایت و صنعت';
-    protected static string|\UnitEnum|null $navigationGroup = 'راه‌اندازی سایت';
+    protected static string|\UnitEnum|null $navigationGroup = 'نمای کلی پروژه';
     protected static ?int $navigationSort = 1;
     protected string $view = 'filament.pages.site-profile';
     public ?array $data = [];

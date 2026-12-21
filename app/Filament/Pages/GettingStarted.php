@@ -22,7 +22,7 @@ class GettingStarted extends Page
 
     protected static ?string $title = 'ساخت اولین سایت، گام‌به‌گام';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'راه‌اندازی سایت';
+    protected static string|\UnitEnum|null $navigationGroup = 'نمای کلی پروژه';
 
     protected static ?int $navigationSort = 0;
 
@@ -57,11 +57,11 @@ class GettingStarted extends Page
 
         $steps = [
             [
-                'title' => 'نوع سایت و صنعت را انتخاب کنید',
-                'text' => 'صنعتی، فروشگاهی، پزشکی، املاک، رستوران یا آموزشی؛ ماژول‌ها و قالب مناسب خودکار تنظیم می‌شوند.',
+                'title' => 'ساخت سایت را شروع کنید: قالب و نوع سایت',
+                'text' => 'در ویزارد راه‌اندازی، اول قالب‌ها را با پیش‌نمایش ببینید و انتخاب کنید، بعد نوع سایت (صنعتی، فروشگاهی، پزشکی و…) و نام مشتری را وارد کنید؛ برگه، منو و تنظیمات خودکار ساخته می‌شوند.',
                 'done' => $setting('site_profile') !== '',
-                'url' => SiteProfile::getUrl(),
-                'action' => 'انتخاب پروفایل سایت',
+                'url' => ClientSiteWizard::getUrl(),
+                'action' => 'شروع ساخت سایت (ویزارد)',
             ],
             [
                 'title' => 'نام، لوگو و رنگ برند را بگذارید',

@@ -21,7 +21,7 @@ class PaymentReconciliationResource extends Resource
     protected static ?string $modelLabel = 'مغایرت پرداخت';
     protected static ?string $slug = 'payment-reconciliation';
     protected static ?int $navigationSort = 27;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
 
     public static function canAccess(): bool
     {

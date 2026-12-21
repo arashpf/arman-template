@@ -12,7 +12,7 @@ class BookingRequestResource extends Resource
     protected static ?string $modelLabel = 'درخواست نوبت';
     protected static ?string $slug = 'booking-requests';
     protected static ?int $navigationSort = 16;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروش و استعلام';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('booking'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120),

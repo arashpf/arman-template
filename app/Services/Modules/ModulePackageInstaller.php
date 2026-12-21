@@ -36,7 +36,7 @@ use ZipArchive;
  */
 class ModulePackageInstaller
 {
-    public const CORE_VERSION = '8.0.0';
+    public const CORE_VERSION = '9.0.0';
     public const MAX_ZIP_BYTES = 10 * 1024 * 1024;        // 10 MB upload
     public const MAX_FILES = 500;
     public const MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024; // zip-bomb cap
@@ -448,19 +448,19 @@ class ModulePackageInstaller
     }
 
     /**
-     * Core 8.0.0. Accepts 8, 8.x, ^8.0, ~8.0, >=8.0 <9.0 and — because the
-     * loader contract is backwards compatible — ^5.0/^6.0 packages built
-     * for v5/v6.
+     * Core 9.0.0. Accepts 9, 9.x, ^9.0, ~9.0, >=9.0 <10.0 and — because
+     * the loader contract is backwards compatible — ^5.0..^8.0 packages
+     * built for earlier cores.
      */
     public function coreCompatible(string $constraint): bool
     {
         $constraint = trim($constraint);
-        if (in_array($constraint, ['5', '5.x', '5.*', '6', '6.x', '6.*', '7', '7.x', '7.*', '8', '8.x', '8.*', '*'], true)) return true;
+        if (in_array($constraint, ['5', '5.x', '5.*', '6', '6.x', '6.*', '7', '7.x', '7.*', '8', '8.x', '8.*', '9', '9.x', '9.*', '*'], true)) return true;
         if (preg_match('/^([\^~]?)(\d+)\.(\d+)(\.\d+)?$/', $constraint, $m)) {
             $major = (int) $m[2];
-            if ($m[1] === '^') return in_array($major, [5, 6, 7, 8], true);
-            if ($m[1] === '~') return $major === 8;
-            return $major === 8;
+            if ($m[1] === '^') return in_array($major, [5, 6, 7, 8, 9], true);
+            if ($m[1] === '~') return $major === 9;
+            return $major === 9;
         }
         // Space/comma separated comparators, e.g. ">=5.0 <6.0".
         $parts = preg_split('/[\s,]+/', $constraint) ?: [];

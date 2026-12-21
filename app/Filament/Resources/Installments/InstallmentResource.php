@@ -25,7 +25,7 @@ class InstallmentResource extends Resource
     protected static ?string $modelLabel = 'قسط';
     protected static ?string $slug = 'installments';
     protected static ?int $navigationSort = 23;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
 
     public static function canAccess(): bool
     {

@@ -13,7 +13,7 @@ class SparePartResource extends Resource
     protected static ?string $modelLabel = 'قطعه یدکی';
     protected static ?string $slug = 'spare-parts';
     protected static ?int $navigationSort = 82;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('industrial_ops'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('warehouse_id')->label('انبار')->relationship('warehouse','name')->searchable()->nullable(),

@@ -13,7 +13,7 @@ class PurchaseRequestResource extends Resource
     protected static ?string $modelLabel = 'درخواست خرید';
     protected static ?string $slug = 'purchase-requests';
     protected static ?int $navigationSort = 81;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('industrial_ops'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('warehouse_id')->label('انبار')->relationship('warehouse','name')->searchable()->nullable(),

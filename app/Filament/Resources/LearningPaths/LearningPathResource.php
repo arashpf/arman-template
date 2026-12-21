@@ -13,7 +13,7 @@ class LearningPathResource extends Resource
     protected static ?string $modelLabel = 'مسیر یادگیری';
     protected static ?string $slug = 'learning-paths';
     protected static ?int $navigationSort = 75;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('learning_paths'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('عنوان')->required()->maxLength(190),

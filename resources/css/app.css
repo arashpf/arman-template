@@ -84,3 +84,28 @@ html.dark textarea[aria-invalid="true"] { border-color: #f87171; box-shadow: 0 0
     :focus-visible { outline: 3px solid Highlight; }
     .btn-primary, .btn-outline { border: 1px solid ButtonText; }
 }
+
+/* ---- قالب‌های آماده v9 (data-theme روی body) ---- */
+.theme-hero--restaurant { background: linear-gradient(135deg, var(--secondary, #431407), #7c2d12 55%, var(--primary, #b45309) 150%); color: #fff7ed; }
+.theme-hero--restaurant .arman-card { background: rgb(255 255 255 / .08); color: #fff7ed; border: 1px solid rgb(255 255 255 / .16); }
+.theme-hero--restaurant .btn-outline { border-color: #fff7ed; color: #fff7ed; }
+body[data-theme="restaurant"] h1, body[data-theme="restaurant"] h2 { letter-spacing: -.01em; }
+.theme-hero--education { background: linear-gradient(180deg, color-mix(in srgb, var(--primary, #7c3aed) 12%, var(--background, #f5f3ff)), var(--background, #f5f3ff)); }
+.theme-hero--education .theme-eyebrow { color: var(--primary, #7c3aed); }
+body[data-theme="education"] .arman-card { border-bottom: 3px solid var(--accent, #a78bfa); }
+.theme-hero--real-estate { background: linear-gradient(120deg, var(--secondary, #0b1f3a) 55%, color-mix(in srgb, var(--primary, #b8860b) 45%, var(--secondary, #0b1f3a))); color: #f8f7f2; }
+.theme-hero--real-estate .arman-card { background: rgb(255 255 255 / .07); color: #f8f7f2; border: 1px solid rgb(212 175 55 / .35); }
+.theme-hero--real-estate .btn-outline { border-color: var(--accent, #d4af37); color: #f8f7f2; }
+body[data-theme="real-estate"] .arman-card { box-shadow: 0 12px 32px rgb(11 31 58 / .12); }
+.theme-hero--portfolio { background: var(--secondary, #000); color: #fafafa; }
+.theme-hero--portfolio .arman-card { background: #171717; color: #fafafa; border: 1px solid #262626; }
+.theme-hero--portfolio .btn-primary { background: #fafafa; color: #000; }
+.theme-hero--portfolio .btn-outline { border-color: #fafafa; color: #fafafa; }
+body[data-theme="portfolio"] h1 { letter-spacing: -.02em; }
+.theme-hero--agency { background: linear-gradient(135deg, var(--secondary, #581c87), var(--primary, #db2777) 70%, var(--accent, #fb923c) 130%); color: #fff; text-align: center; }
+.theme-hero--agency .arman-card { background: rgb(255 255 255 / .1); color: #fff; border: 1px solid rgb(255 255 255 / .2); }
+.theme-hero--agency .btn-outline { border-color: #fff; color: #fff; }
+body[data-theme="agency"] .btn-primary { border-radius: 999px; }
+.theme-hero--beauty { background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #f9a8d4) 22%, var(--background, #fff7fa)), var(--background, #fff7fa)); }
+.theme-hero--beauty .theme-eyebrow { color: var(--primary, #be185d); }
+body[data-theme="beauty"] .btn-primary, body[data-theme="beauty"] .arman-card { border-radius: 1.75rem; }

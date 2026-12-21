@@ -13,7 +13,7 @@ class WarehouseResource extends Resource
     protected static ?string $modelLabel = 'انبار';
     protected static ?string $slug = 'warehouses';
     protected static ?int $navigationSort = 79;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('industrial_ops'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام انبار')->required()->maxLength(190),

@@ -25,7 +25,7 @@ class GrowthSettings extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rocket-launch';
     protected static ?string $navigationLabel = 'رشد و ماژول‌های تکمیلی';
     protected static ?string $title = 'تنظیمات رشد (نسخه ۵)';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 46;
     protected string $view = 'filament.pages.growth-settings';
 

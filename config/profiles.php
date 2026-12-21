@@ -14,7 +14,7 @@ $baseModules = [
 return [
     'industrial' => [
         'name'=>'صنعتی / کارخانه','description'=>'کاتالوگ فنی، استعلام قیمت، گواهی‌ها و نمونه پروژه؛ سبد خرید به‌صورت پیش‌فرض خاموش است، اما هر زمان از صفحه «تجارت و سبد خرید» قابل فعال‌سازی است و پروفایل آن را قفل نمی‌کند',
-        'theme'=>'corporate','commerce_mode'=>'quote','palette'=>'industrial',
+        'theme'=>'industrial','commerce_mode'=>'quote','palette'=>'industrial',
         'modules'=>array_merge($baseModules,['portfolio'=>true,'team'=>true,'certificates'=>true,'quotes'=>true,'blog'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>false,'commerce_quote_enabled'=>true,'commerce_booking_enabled'=>false,'commerce_show_prices'=>false,'commerce_online_payment_enabled'=>false],
         'settings'=>['header_layout'=>'industrial','footer_layout'=>'columns','hero_layout'=>'split','button_style'=>'sharp','card_style'=>'bordered','header_cta_text'=>'درخواست استعلام','header_cta_url'=>'/products','commerce_buy_button_text'=>'افزودن به سبد خرید','commerce_quote_button_text'=>'درخواست استعلام قیمت','commerce_payment_methods'=>'["offline","deposit"]','commerce_default_payment_method'=>'offline','commerce_deposit_percent'=>'30','commerce_guest_checkout'=>'0','commerce_mini_cart_enabled'=>'1'],
@@ -45,7 +45,7 @@ return [
         'showcase'=>[['type'=>'portfolio','title'=>'نمونه‌کار نمونه','slug'=>'corporate-work-demo','excerpt'=>'شرح نتیجه پروژه را اینجا بنویسید.'],['type'=>'team','title'=>'عضو تیم نمونه','slug'=>'team-member-demo','excerpt'=>'مدیر پروژه']],
     ],
     'shop' => [
-        'name'=>'فروشگاهی','description'=>'سبد، پرداخت، موجودی، تخفیف و حساب مشتری؛ استعلام و رزرو هم در صورت نیاز کنار سبد قابل فعال‌سازی‌اند','theme'=>'shop','commerce_mode'=>'direct','palette'=>'emerald',
+        'name'=>'فروشگاهی','description'=>'سبد، پرداخت، موجودی، تخفیف و حساب مشتری؛ استعلام و رزرو هم در صورت نیاز کنار سبد قابل فعال‌سازی‌اند','theme'=>'modern-shop','commerce_mode'=>'direct','palette'=>'emerald',
         'modules'=>array_merge($baseModules,['shop'=>true,'newsletter'=>true,'comments'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>true,'commerce_quote_enabled'=>false,'commerce_booking_enabled'=>false,'commerce_show_prices'=>true,'commerce_online_payment_enabled'=>true],
         'settings'=>['header_layout'=>'shop','hero_layout'=>'split','button_style'=>'pill','card_style'=>'shadow','header_cta_text'=>'مشاهده محصولات','header_cta_url'=>'/products','commerce_buy_button_text'=>'افزودن به سبد خرید','commerce_after_add_to_cart'=>'stay','commerce_mini_cart_enabled'=>'1','commerce_guest_checkout'=>'1','commerce_payment_methods'=>'["zibal","offline","cod"]','commerce_default_payment_method'=>'zibal','cart_title'=>'سبد خرید','checkout_title'=>'تسویه حساب'],
@@ -65,7 +65,7 @@ return [
         'products'=>[['title'=>'محصول کاتالوگی نمونه','slug'=>'catalog-product-demo','excerpt'=>'قیمت پس از استعلام اعلام می‌شود.']],
     ],
     'medical' => [
-        'name'=>'پزشکی / کلینیک','description'=>'خدمات درمانی، پزشکان و درخواست نوبت','theme'=>'corporate','commerce_mode'=>'catalog','palette'=>'teal',
+        'name'=>'پزشکی / کلینیک','description'=>'خدمات درمانی، پزشکان و درخواست نوبت','theme'=>'medical','commerce_mode'=>'catalog','palette'=>'teal',
         'modules'=>array_merge($baseModules,['team'=>true,'booking'=>true,'certificates'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>false,'commerce_quote_enabled'=>false,'commerce_booking_enabled'=>true,'commerce_show_prices'=>false,'commerce_online_payment_enabled'=>false],
         'settings'=>['header_layout'=>'default','hero_layout'=>'split','button_style'=>'pill','card_style'=>'soft','header_cta_text'=>'درخواست نوبت','header_cta_url'=>'/booking','commerce_booking_button_text'=>'درخواست نوبت','commerce_payment_methods'=>'["zibal","offline"]','commerce_default_payment_method'=>'zibal'],
@@ -74,7 +74,7 @@ return [
         'showcase'=>[['type'=>'team','title'=>'پزشک نمونه','slug'=>'doctor-demo','excerpt'=>'متخصص نمونه']],
     ],
     'restaurant' => [
-        'name'=>'رستوران / کافه','description'=>'منو، گالری، رزرو میز و سفارش تماس','theme'=>'minimal','commerce_mode'=>'showcase_price','palette'=>'warm',
+        'name'=>'رستوران / کافه','description'=>'منو، گالری، رزرو میز و سفارش تماس','theme'=>'restaurant','commerce_mode'=>'showcase_price','palette'=>'warm',
         'modules'=>array_merge($baseModules,['booking'=>true,'portfolio'=>true,'newsletter'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>false,'commerce_quote_enabled'=>false,'commerce_booking_enabled'=>true,'commerce_show_prices'=>true,'commerce_online_payment_enabled'=>false],
         'settings'=>['header_layout'=>'centered','hero_layout'=>'full','button_style'=>'pill','card_style'=>'soft','header_cta_text'=>'رزرو میز','header_cta_url'=>'/booking','commerce_booking_button_text'=>'رزرو میز','commerce_buy_button_text'=>'افزودن به سفارش','commerce_payment_methods'=>'["cod","zibal"]','commerce_default_payment_method'=>'cod'],
@@ -84,7 +84,7 @@ return [
         'products'=>[['title'=>'غذای نمونه','slug'=>'restaurant-dish-demo','price'=>350000,'excerpt'=>'توضیح کوتاه غذا']],
     ],
     'education' => [
-        'name'=>'آموزشی','description'=>'دوره‌ها، مدرس‌ها و پرسش‌ها؛ پیش‌فرض استعلام است، اما فروش آنلاین دوره با سبد هم قابل فعال‌سازی است','theme'=>'corporate','commerce_mode'=>'quote','palette'=>'violet',
+        'name'=>'آموزشی','description'=>'دوره‌ها، مدرس‌ها و پرسش‌ها؛ پیش‌فرض استعلام است، اما فروش آنلاین دوره با سبد هم قابل فعال‌سازی است','theme'=>'education','commerce_mode'=>'quote','palette'=>'violet',
         'modules'=>array_merge($baseModules,['team'=>true,'quotes'=>true,'newsletter'=>true,'comments'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>false,'commerce_quote_enabled'=>true,'commerce_booking_enabled'=>false,'commerce_show_prices'=>false,'commerce_online_payment_enabled'=>false],
         'settings'=>['header_layout'=>'default','hero_layout'=>'centered','button_style'=>'rounded','card_style'=>'shadow','header_cta_text'=>'مشاهده دوره‌ها','header_cta_url'=>'/products','commerce_quote_button_text'=>'استعلام شهریه','commerce_buy_button_text'=>'ثبت‌نام در دوره','commerce_payment_methods'=>'["zibal","installments"]','commerce_default_payment_method'=>'zibal','commerce_installment_count'=>'3'],
@@ -105,7 +105,7 @@ return [
         'articles'=>[['title'=>'مقاله نمونه','slug'=>'blog-post-demo','body'=>'<p>متن مقاله نمونه را از پنل ویرایش کنید.</p>']],
     ],
     'landing' => [
-        'name'=>'لندینگ تک‌صفحه‌ای','description'=>'کمپین، معرفی محصول و جذب سرنخ','theme'=>'minimal','commerce_mode'=>'catalog','palette'=>'sunset',
+        'name'=>'لندینگ تک‌صفحه‌ای','description'=>'کمپین، معرفی محصول و جذب سرنخ','theme'=>'agency','commerce_mode'=>'catalog','palette'=>'sunset',
         'modules'=>array_merge($baseModules,['blog'=>false,'faq'=>true]),
         'capabilities'=>['commerce_cart_enabled'=>false,'commerce_quote_enabled'=>false,'commerce_booking_enabled'=>false,'commerce_show_prices'=>false,'commerce_online_payment_enabled'=>false],
         'settings'=>['header_layout'=>'minimal','footer_layout'=>'simple','hero_layout'=>'full','button_style'=>'pill','card_style'=>'soft','header_cta_text'=>'شروع کنید','header_cta_url'=>'/contact'],

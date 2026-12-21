@@ -11,23 +11,23 @@ class ContentApiController extends Controller
     {
         $items = Article::published()->with(['cover','category'])->latest('published_at')
             ->paginate(min(50, max(1, (int) $request->query('per_page', 15))));
-        return response()->json($items->through(fn (Article $a) => $this->article($a)));
+        return response()->json($items->through(fn (Article $a) => $this->articleData($a)));
     }
     public function article(string $slug)
     {
         $a = Article::published()->with(['cover','category'])->where('slug', $slug)->firstOrFail();
-        return response()->json(['data' => $this->article($a, true)]);
+        return response()->json(['data' => $this->articleData($a, true)]);
     }
     public function products(Request $request)
     {
         $items = Product::published()->with(['cover','category'])
             ->paginate(min(50, max(1, (int) $request->query('per_page', 15))));
-        return response()->json($items->through(fn (Product $p) => $this->product($p)));
+        return response()->json($items->through(fn (Product $p) => $this->productData($p)));
     }
     public function product(string $slug)
     {
         $p = Product::published()->with(['cover','category'])->where('slug', $slug)->firstOrFail();
-        return response()->json(['data' => $this->product($p, true)]);
+        return response()->json(['data' => $this->productData($p, true)]);
     }
     public function pages()
     {
@@ -46,7 +46,7 @@ class ContentApiController extends Controller
             'is_published'=>['nullable','boolean'],
         ]);
         $article = Article::create([...$data, 'is_published' => $data['is_published'] ?? false]);
-        return response()->json(['data' => $this->article($article, true)], 201);
+        return response()->json(['data' => $this->articleData($article, true)], 201);
     }
     public function storeProduct(Request $request)
     {
@@ -57,7 +57,7 @@ class ContentApiController extends Controller
             'is_published'=>['nullable','boolean'],
         ]);
         $product = Product::create([...$data, 'is_published' => $data['is_published'] ?? false]);
-        return response()->json(['data' => $this->product($product, true)], 201);
+        return response()->json(['data' => $this->productData($product, true)], 201);
     }
     public function storePage(Request $request)
     {
@@ -69,7 +69,7 @@ class ContentApiController extends Controller
         $page = Page::create([...$data, 'is_published' => $data['is_published'] ?? false]);
         return response()->json(['data' => ['id'=>$page->id,'title'=>$page->title,'slug'=>$page->slug]], 201);
     }
-    private function article(Article $a, bool $full = false): array
+    private function articleData(Article $a, bool $full = false): array
     {
         return array_filter([
             'id'=>$a->id,'title'=>$a->title,'slug'=>$a->slug,'excerpt'=>$a->excerpt,
@@ -79,7 +79,7 @@ class ContentApiController extends Controller
             'url'=>route('articles.show', $a->slug),
         ], fn ($v) => $v !== null);
     }
-    private function product(Product $p, bool $full = false): array
+    private function productData(Product $p, bool $full = false): array
     {
         return array_filter([
             'id'=>$p->id,'title'=>$p->title,'slug'=>$p->slug,'excerpt'=>$p->excerpt,

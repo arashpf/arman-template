@@ -13,7 +13,7 @@ class UserSubscriptionResource extends Resource
     protected static ?string $modelLabel = 'اشتراک';
     protected static ?string $slug = 'user-subscriptions';
     protected static ?int $navigationSort = 64;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('subscriptions'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('user_id')->label('کاربر')->relationship('user','name')->searchable()->required(),

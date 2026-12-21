@@ -17,7 +17,7 @@ class PerformanceHealth extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
     protected static ?string $navigationLabel = 'سلامت عملکرد';
     protected static ?string $title = 'سلامت عملکرد و کش';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 52;
     protected string $view = 'filament.pages.performance-health';
 

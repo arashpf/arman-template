@@ -22,4 +22,4 @@ Schedule::command('arman:vendor-accrue')->hourly();
 Schedule::command('arman:security-report')->dailyAt('07:30');
 
 // V8: privacy retention cleanup (policy-gated inside the service).
-Schedule::call(fn () => \App\Services\Privacy\CustomerDataService::runRetention())->dailyAt('03:55')->withoutOverlapping();
+Schedule::call(fn () => \App\Services\Privacy\CustomerDataService::runRetention())->dailyAt('03:55')->name('arman-privacy-retention')->withoutOverlapping();

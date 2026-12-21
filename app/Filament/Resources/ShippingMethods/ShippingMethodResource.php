@@ -22,7 +22,7 @@ class ShippingMethodResource extends Resource
     protected static ?string $modelLabel = 'روش ارسال';
     protected static ?string $slug = 'shipping-methods';
     protected static ?int $navigationSort = 22;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
 
     /** Admin/shop manager only; stays reachable if the cart is switched off. */
     public static function canAccess(): bool

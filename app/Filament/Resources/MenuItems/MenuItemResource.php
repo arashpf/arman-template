@@ -9,6 +9,7 @@ class MenuItemResource extends Resource
     protected static ?string $model = MenuItem::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationLabel = 'آیتم‌های منو'; protected static ?string $modelLabel = 'آیتم منو';
+    protected static string|\UnitEnum|null $navigationGroup = 'صفحه‌ها و منوها';
     protected static ?string $slug = 'menu-items'; protected static ?int $navigationSort = 7;
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('menu_id')->label('منو')->required()->options(fn()=>Menu::pluck('name','id')),

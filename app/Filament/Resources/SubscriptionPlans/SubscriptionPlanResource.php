@@ -13,7 +13,7 @@ class SubscriptionPlanResource extends Resource
     protected static ?string $modelLabel = 'پلن اشتراک';
     protected static ?string $slug = 'subscription-plans';
     protected static ?int $navigationSort = 63;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('subscriptions'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام پلن')->required()->maxLength(190),

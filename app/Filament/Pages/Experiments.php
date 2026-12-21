@@ -18,7 +18,7 @@ class Experiments extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-beaker';
     protected static ?string $navigationLabel = 'آزمایش و Feature Flag';
     protected static ?string $title = 'آزمایش A/B و فعال‌سازی تدریجی';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 54;
     protected string $view = 'filament.pages.v8-experiments';
 

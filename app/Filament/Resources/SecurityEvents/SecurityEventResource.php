@@ -13,7 +13,7 @@ class SecurityEventResource extends Resource
     protected static ?string $modelLabel = 'رویداد امنیتی';
     protected static ?string $slug = 'security-events';
     protected static ?int $navigationSort = 90;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('security_center'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('type')->label('نوع')->disabled(),

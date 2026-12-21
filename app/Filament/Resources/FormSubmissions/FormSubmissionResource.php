@@ -10,7 +10,7 @@ class FormSubmissionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox';
     protected static ?string $navigationLabel = 'ارسال‌های فرم'; protected static ?string $modelLabel = 'ارسال‌های فرم';
     protected static ?string $slug = 'form-submissions'; protected static ?int $navigationSort = 31;
-    protected static string|\UnitEnum|null $navigationGroup = 'ابزارها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('forms'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('form.title')->label('فرم')->disabled(),

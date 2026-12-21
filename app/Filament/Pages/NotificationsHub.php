@@ -15,7 +15,7 @@ class NotificationsHub extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bell-alert';
     protected static ?string $navigationLabel = 'اعلان یکپارچه';
     protected static ?string $title = 'اعلان یکپارچه (پیامک/ایمیل/پنل/Push)';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 53;
     protected string $view = 'filament.pages.v8-notifications';
 

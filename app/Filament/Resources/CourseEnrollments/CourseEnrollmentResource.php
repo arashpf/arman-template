@@ -14,7 +14,7 @@ class CourseEnrollmentResource extends Resource
     protected static ?string $modelLabel = 'ثبت‌نام دوره';
     protected static ?string $slug = 'course-enrollments';
     protected static ?int $navigationSort = 31;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('courses'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('course_id')->label('دوره')->required()->searchable()->options(fn () => Course::pluck('title','id')),

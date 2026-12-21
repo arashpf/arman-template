@@ -21,7 +21,7 @@ class LoyaltyPointResource extends Resource
     protected static ?string $modelLabel = 'امتیاز وفاداری';
     protected static ?string $slug = 'loyalty-points';
     protected static ?int $navigationSort = 26;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
 
     public static function canAccess(): bool
     {

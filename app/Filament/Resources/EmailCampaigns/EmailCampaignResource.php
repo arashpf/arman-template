@@ -16,7 +16,7 @@ class EmailCampaignResource extends Resource
     protected static ?string $modelLabel = 'کمپین ایمیلی';
     protected static ?string $slug = 'email-campaigns';
     protected static ?int $navigationSort = 12;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام کمپین (داخلی)')->required()->maxLength(190)->columnSpanFull(),
         Forms\Components\TextInput::make('subject')->label('موضوع ایمیل')->required()->maxLength(250)->columnSpanFull()

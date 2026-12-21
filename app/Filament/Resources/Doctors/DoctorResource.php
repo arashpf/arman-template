@@ -13,7 +13,7 @@ class DoctorResource extends Resource
     protected static ?string $modelLabel = 'پزشک';
     protected static ?string $slug = 'doctors';
     protected static ?int $navigationSort = 72;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('clinic'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام پزشک')->required()->maxLength(190),

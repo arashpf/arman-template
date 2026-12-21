@@ -15,6 +15,7 @@ class Settings extends Page implements HasForms
     use InteractsWithForms;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static ?string $navigationLabel = 'تنظیمات سایت';
+    protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     protected static ?string $title = 'تنظیمات سایت';
     protected string $view = 'filament.pages.settings';
     public ?array $data = [];
@@ -45,7 +46,7 @@ class Settings extends Page implements HasForms
                         ->placeholder(Setting::hasEncryptedValue($key) ? '•••••••• (برای تغییر، مقدار جدید را وارد کنید)' : 'مقدار را وارد کنید')
                         ->helperText('خالی بگذارید تا مقدار فعلی حفظ شود. مقدار به‌صورت رمزنگاری‌شده ذخیره می‌شود.')
                         ->dehydrated(fn ($state) => filled($state)),
-                    'select' => Forms\Components\Select::make($key)->options($meta['options'] ?? []),
+                    'select' => Forms\Components\Select::make($key)->options($key === 'active_theme' ? \App\Support\Theme::options() : ($meta['options'] ?? [])),
                     'toggle' => Forms\Components\Toggle::make($key),
                     'email' => Forms\Components\TextInput::make($key)->email(),
                     'number' => Forms\Components\TextInput::make($key)->numeric(),

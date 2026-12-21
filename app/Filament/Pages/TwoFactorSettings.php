@@ -16,7 +16,7 @@ class TwoFactorSettings extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
     protected static ?string $navigationLabel = 'تأیید دومرحله‌ای';
     protected static ?string $title = 'تأیید دومرحله‌ای (TOTP)';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     protected static ?int $navigationSort = 62;
     protected string $view = 'filament.pages.two-factor-settings';
 

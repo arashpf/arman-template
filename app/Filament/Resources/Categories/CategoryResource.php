@@ -9,6 +9,7 @@ class CategoryResource extends Resource
     protected static ?string $model = Category::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
     protected static ?string $navigationLabel = 'دسته‌بندی‌ها'; protected static ?string $modelLabel = 'دسته‌بندی';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     protected static ?string $slug = 'categories'; protected static ?int $navigationSort = 4;
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120)->validationAttribute('نام'),

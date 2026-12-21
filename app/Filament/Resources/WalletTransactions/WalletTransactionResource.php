@@ -22,7 +22,7 @@ class WalletTransactionResource extends Resource
     protected static ?string $modelLabel = 'تراکنش کیف پول';
     protected static ?string $slug = 'wallet-transactions';
     protected static ?int $navigationSort = 25;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
 
     public static function canAccess(): bool
     {

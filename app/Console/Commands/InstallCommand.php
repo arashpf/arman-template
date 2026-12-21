@@ -25,7 +25,7 @@ class InstallCommand extends Command
         $this->call('db:seed', ['--class' => SettingsSeeder::class, '--force' => true]);
         $this->call('db:seed', ['--class' => CmsSeeder::class, '--force' => true]);
         if ($profile = $this->option('profile')) {
-            if (!isset(config('profiles.'.$profile))) { $this->error('پروفایل نامعتبر است.'); return self::FAILURE; }
+            if (config('profiles.'.$profile) === null) { $this->error('پروفایل نامعتبر است.'); return self::FAILURE; }
             \App\Services\ProfileApplier::apply($profile, true, false);
             $this->info("پروفایل {$profile} اعمال شد.");
         }

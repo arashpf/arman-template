@@ -13,7 +13,7 @@ class CourseResource extends Resource
     protected static ?string $modelLabel = 'دوره';
     protected static ?string $slug = 'courses';
     protected static ?int $navigationSort = 30;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('courses'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('عنوان دوره')->required()->maxLength(190)->columnSpanFull(),

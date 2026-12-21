@@ -10,7 +10,7 @@ class ActivityLogResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationLabel = 'لاگ فعالیت'; protected static ?string $modelLabel = 'لاگ فعالیت';
     protected static ?string $slug = 'activity-logs'; protected static ?int $navigationSort = 42;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('action')->label('عملیات')->disabled(),
         Forms\Components\TextInput::make('description')->label('توضیح')->disabled(),

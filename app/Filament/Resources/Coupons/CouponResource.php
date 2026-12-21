@@ -22,7 +22,7 @@ class CouponResource extends Resource
     protected static ?string $modelLabel = 'کد تخفیف';
     protected static ?string $slug = 'coupons';
     protected static ?int $navigationSort = 21;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
 
     /** Admin/shop manager only; stays reachable if the cart is switched off. */
     public static function canAccess(): bool

@@ -13,7 +13,7 @@ class ClinicAppointmentResource extends Resource
     protected static ?string $modelLabel = 'نوبت';
     protected static ?string $slug = 'clinic-appointments';
     protected static ?int $navigationSort = 73;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('clinic'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('doctor_id')->label('پزشک')->relationship('doctor','name')->searchable()->required(),

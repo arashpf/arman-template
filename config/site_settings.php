@@ -1,4 +1,7 @@
 <?php
+$armanThemes = require __DIR__.'/themes.php';
+$armanThemeOptions = [];
+foreach ($armanThemes as $k => $v) { if ($k !== 'palettes') $armanThemeOptions[$k] = $v['name'] ?? $k; }
 $color = ['nullable','regex:/^#[0-9a-fA-F]{6}$/'];
 return [
     'general' => [
@@ -31,8 +34,8 @@ return [
         'aparat' => ['label'=>'لینک آپارات/یوتیوب','type'=>'text','rules'=>['nullable','url','max:500']],
     ],
     'theme' => [
-        'active_theme' => ['label'=>'قالب فعال','type'=>'select','options'=>['corporate'=>'شرکتی','shop'=>'فروشگاهی / کاتالوگی','minimal'=>'مینیمال / وبلاگی','industrial'=>'صنعتی کارخانه‌ای','medical'=>'پزشکی / خدماتی','modern-shop'=>'فروشگاهی مدرن'],'rules'=>['nullable','in:corporate,shop,minimal,industrial,medical,modern-shop']],
-        'color_palette' => ['label'=>'پالت رنگ آماده','type'=>'select','options'=>['blue'=>'آبی شرکتی','industrial'=>'صنعتی','emerald'=>'سبز فروشگاهی','slate'=>'خاکستری کاتالوگ','teal'=>'فیروزه‌ای پزشکی','warm'=>'گرم رستورانی','violet'=>'بنفش آموزشی','ink'=>'مشکی رسانه‌ای','sunset'=>'غروب لندینگ','dark'=>'تیره مدرن','steel'=>'فولادی صنعتی','clinic'=>'کلینیک روشن','boutique'=>'بوتیک مدرن','custom'=>'سفارشی'],'rules'=>['nullable','in:blue,industrial,emerald,slate,teal,warm,violet,ink,sunset,dark,steel,clinic,boutique,custom']],
+        'active_theme' => ['label'=>'قالب فعال (آماده یا سفارشی استودیو قالب)','type'=>'select','options'=>$armanThemeOptions,'rules'=>['nullable','string','max:60','regex:/^[a-z0-9]+(-[a-z0-9]+)*$/']],
+        'color_palette' => ['label'=>'پالت رنگ آماده','type'=>'select','options'=>['blue'=>'آبی شرکتی','industrial'=>'صنعتی','emerald'=>'سبز فروشگاهی','slate'=>'خاکستری کاتالوگ','teal'=>'فیروزه‌ای پزشکی','warm'=>'گرم رستورانی','violet'=>'بنفش آموزشی','ink'=>'مشکی رسانه‌ای','sunset'=>'غروب لندینگ','dark'=>'تیره مدرن','steel'=>'فولادی صنعتی','clinic'=>'کلینیک روشن','boutique'=>'بوتیک مدرن','estate'=>'سرمه‌ای/طلایی املاک','rose'=>'رز سالن زیبایی','custom'=>'سفارشی'],'rules'=>['nullable','in:blue,industrial,emerald,slate,teal,warm,violet,ink,sunset,dark,steel,clinic,boutique,estate,rose,custom']],
         'primary_color' => ['label'=>'رنگ اصلی سفارشی','type'=>'color','rules'=>$color],
         'secondary_color' => ['label'=>'رنگ فرعی سفارشی','type'=>'color','rules'=>$color],
         'accent_color' => ['label'=>'رنگ تأکیدی','type'=>'color','rules'=>$color],

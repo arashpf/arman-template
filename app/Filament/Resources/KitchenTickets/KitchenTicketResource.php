@@ -13,7 +13,7 @@ class KitchenTicketResource extends Resource
     protected static ?string $modelLabel = 'تیکت آشپزخانه';
     protected static ?string $slug = 'kitchen-tickets';
     protected static ?int $navigationSort = 78;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('kitchen_display'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('number')->label('شماره')->maxLength(190),

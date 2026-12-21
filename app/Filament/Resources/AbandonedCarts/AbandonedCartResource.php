@@ -27,7 +27,7 @@ class AbandonedCartResource extends Resource
     protected static ?string $modelLabel = 'سبد رهاشده';
     protected static ?string $slug = 'abandoned-carts';
     protected static ?int $navigationSort = 24;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
 
     public static function canAccess(): bool
     {

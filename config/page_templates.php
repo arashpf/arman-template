@@ -51,14 +51,14 @@ return [
         ['type'=>'countdown','data'=>['title'=>'پایان جشنواره فروش','ends_at'=>'','button_text'=>'خرید کنید','button_url'=>'/products']],
         ['type'=>'cta','data'=>['title'=>'همین حالا خرید کنید','button_text'=>'رفتن به فروشگاه','button_url'=>'/products']],
     ]],
-    'restaurant-home'=>['name'=>'صفحه اصلی رستوران','template'=>'default','is_home'=>true,'industry'=>'restaurant','blocks'=>[
+    'restaurant-home'=>['name'=>'صفحه اصلی رستوران','template'=>'default','is_home'=>true,'industry'=>'restaurant','theme'=>'restaurant','blocks'=>[
         ['type'=>'hero','data'=>['title'=>'طعم اصیل، فضای دلنشین','subtitle'=>'رزرو میز و سفارش آنلاین','button_text'=>'مشاهده منو','button_url'=>'/products']],
         ['type'=>'features','data'=>['title'=>'چرا ما؟','items'=>[['title'=>'مواد تازه','text'=>'خرید روزانه'],['title'=>'سرآشپز مجرب','text'=>'دستورهای اصیل'],['title'=>'ارسال سریع','text'=>'گرم و به‌موقع']]]],
         ['type'=>'gallery','data'=>['title'=>'فضای رستوران','media_ids'=>[]]],
         ['type'=>'testimonials','data'=>['title'=>'نظر مهمانان','items'=>[['name'=>'مهمان نمونه','text'=>'کیفیت غذا فوق‌العاده بود.']]]],
         ['type'=>'map_contact','data'=>['title'=>'آدرس و رزرو']],
     ]],
-    'education-course'=>['name'=>'معرفی دوره آموزشی','template'=>'default','industry'=>'education','blocks'=>[
+    'education-course'=>['name'=>'معرفی دوره آموزشی','template'=>'default','industry'=>'education','theme'=>'education','blocks'=>[
         ['type'=>'hero','data'=>['title'=>'نام دوره آموزشی','subtitle'=>'در پایان دوره چه مهارتی کسب می‌کنید؟','button_text'=>'ثبت‌نام دوره','button_url'=>'/contact']],
         ['type'=>'features','data'=>['title'=>'سرفصل‌ها','items'=>[['title'=>'فصل اول','text'=>'مبانی'],['title'=>'فصل دوم','text'=>'کار عملی'],['title'=>'پروژه نهایی','text'=>'نمونه‌کار واقعی']]]],
         ['type'=>'process','data'=>['title'=>'مسیر یادگیری','items'=>[['title'=>'ثبت‌نام','text'=>'انتخاب دوره'],['title'=>'آموزش','text'=>'جلسات و تمرین'],['title'=>'مدرک','text'=>'گواهی پایان دوره']]]],
@@ -76,5 +76,30 @@ return [
         ['type'=>'faq','data'=>['title'=>'پرسش‌های متداول','items'=>[['question'=>'سؤال نمونه؟','answer'=>'پاسخ نمونه.']]]],
         ['type'=>'map_contact','data'=>['title'=>'راه‌های تماس']],
         ['type'=>'contact_form','data'=>['title'=>'ارسال پیام']],
+    ]],
+    // ---- قالب برگه‌های v9 ----
+    'real-estate-home'=>['name'=>'صفحه اصلی املاک','template'=>'default','is_home'=>true,'industry'=>'real-estate','theme'=>'real-estate','blocks'=>[
+        ['type'=>'hero','data'=>['title'=>'خانه بعدی‌تان اینجاست','subtitle'=>'خرید، فروش و اجاره با مشاوره کارشناسی','button_text'=>'مشاوره رایگان','button_url'=>'/contact']],
+        ['type'=>'features','data'=>['title'=>'چرا ما؟','items'=>[['title'=>'فایل به‌روز','text'=>'گزینه‌های واقعی بازار'],['title'=>'قیمت کارشناسی','text'=>'برآورد دقیق روز'],['title'=>'همراهی تا سند','text'=>'از بازدید تا قرارداد']]]],
+        ['type'=>'testimonials','data'=>['title'=>'نظر مشتریان','items'=>[['name'=>'مشتری نمونه','text'=>'در کمتر از یک ماه خانه‌مان را پیدا کردیم.']]]],
+        ['type'=>'map_contact','data'=>['title'=>'دفتر ما']],
+    ]],
+    'beauty-home'=>['name'=>'صفحه اصلی سالن زیبایی','template'=>'default','is_home'=>true,'industry'=>'beauty','theme'=>'beauty','blocks'=>[
+        ['type'=>'hero','data'=>['title'=>'زیبایی شما، تخصص ما','subtitle'=>'خدمات تخصصی مو و پوست','button_text'=>'رزرو نوبت','button_url'=>'/contact']],
+        ['type'=>'services','data'=>['title'=>'خدمات','items'=>[['title'=>'رنگ و مش','text'=>'با مواد اورجینال'],['title'=>'پاکسازی پوست','text'=>'فیشیال تخصصی'],['title'=>'میکاپ','text'=>'برای مجالس و عروس']]]],
+        ['type'=>'gallery','data'=>['title'=>'نمونه‌کارها','media_ids'=>[]]],
+        ['type'=>'contact_form','data'=>['title'=>'رزرو نوبت']],
+    ]],
+    'agency-landing'=>['name'=>'لندینگ آژانس / کمپین','template'=>'landing','is_home'=>true,'industry'=>'agency','theme'=>'agency','blocks'=>[
+        ['type'=>'hero','data'=>['title'=>'برندتان را بزرگ‌تر می‌کنیم','subtitle'=>'استراتژی، کمپین و رشد دیجیتال','button_text'=>'مشاوره رایگان','button_url'=>'/contact']],
+        ['type'=>'features','data'=>['title'=>'خدمات','items'=>[['title'=>'برندینگ','text'=>'هویت ماندگار'],['title'=>'تبلیغات','text'=>'کمپین فروش‌ساز'],['title'=>'رشد دیجیتال','text'=>'سئو و محتوا']]]],
+        ['type'=>'testimonials','data'=>['title'=>'مشتریان ما','items'=>[['name'=>'برند نمونه','text'=>'فروشمان دو برابر شد.']]]],
+        ['type'=>'contact_form','data'=>['title'=>'درخواست مشاوره']],
+    ]],
+    'portfolio-home'=>['name'=>'صفحه اصلی شخصی / نمونه‌کار','template'=>'default','is_home'=>true,'industry'=>'portfolio','theme'=>'portfolio','blocks'=>[
+        ['type'=>'hero','data'=>['title'=>'سلام، من اینجا کارهایم را نشان می‌دهم','subtitle'=>'طراحی و اجرای پروژه‌های واقعی','button_text'=>'شروع همکاری','button_url'=>'/contact']],
+        ['type'=>'portfolio','data'=>['title'=>'نمونه‌کارها']],
+        ['type'=>'testimonials','data'=>['title'=>'نظر همکاران','items'=>[['name'=>'مشتری نمونه','text'=>'حرفه‌ای و خوش‌قول.']]]],
+        ['type'=>'contact_form','data'=>['title'=>'پیام بفرستید']],
     ]],
 ];

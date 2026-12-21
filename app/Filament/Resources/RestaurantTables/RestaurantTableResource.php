@@ -13,7 +13,7 @@ class RestaurantTableResource extends Resource
     protected static ?string $modelLabel = 'میز';
     protected static ?string $slug = 'restaurant-tables';
     protected static ?int $navigationSort = 33;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('restaurant'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام میز')->required()->maxLength(80),

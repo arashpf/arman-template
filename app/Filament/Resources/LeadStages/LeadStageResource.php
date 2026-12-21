@@ -13,7 +13,7 @@ class LeadStageResource extends Resource
     protected static ?string $modelLabel = 'مرحله فروش';
     protected static ?string $slug = 'lead-stages';
     protected static ?int $navigationSort = 10;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder { return parent::getEloquentQuery()->orderBy('sort_order'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام مرحله')->required()->maxLength(120),

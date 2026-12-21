@@ -59,6 +59,10 @@ class BlockSchemas
                 Forms\Components\TextInput::make('button_url')->label('لینک دکمه')->maxLength(500),
                 Forms\Components\Select::make('image_media_id')->label('تصویر')->searchable()->nullable()->options(self::mediaOptions()),
             ]],
+            ['raw_code','کد خام (HTML/CSS/JS)',[
+                Forms\Components\Textarea::make('code')->label('کد خام')->rows(12)->required()->columnSpanFull()
+                    ->helperText('مثل Raw HTML وردپرس: HTML/CSS/JS مستقیم روی سایت اعمال می‌شود. PHP اجرا نمی‌شود.'),
+            ]],
             ['text','متن',[
                 Forms\Components\TextInput::make('title')->label('عنوان')->maxLength(190),
                 Forms\Components\RichEditor::make('body')->label('متن')->required()->columnSpanFull(),

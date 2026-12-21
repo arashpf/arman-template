@@ -17,7 +17,7 @@ class Accounting extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
     protected static ?string $navigationLabel = 'حسابداری';
     protected static ?string $title = 'حسابداری دوطرفه';
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 63;
     protected string $view = 'filament.pages.v8-accounting';
 

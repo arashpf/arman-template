@@ -17,7 +17,7 @@ class SiteTransferPage extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-down-tray';
     protected static ?string $navigationLabel = 'خروجی / ورودی سایت';
     protected static ?string $title = 'کلون‌کردن پیکربندی سایت';
-    protected static string|\UnitEnum|null $navigationGroup = 'راه‌اندازی سایت';
+    protected static string|\UnitEnum|null $navigationGroup = 'تحویل و انتشار';
     protected static ?int $navigationSort = 3;
     protected string $view = 'filament.pages.site-transfer';
     public ?array $data = [];

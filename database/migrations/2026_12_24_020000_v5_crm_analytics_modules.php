@@ -331,7 +331,7 @@ return new class extends Migration
                 $t->text('note')->nullable();
                 $t->text('admin_note')->nullable();
                 $t->timestamps();
-                $t->index(['booking_service_id', 'date', 'start_time', 'status']);
+                $t->index(['booking_service_id', 'date', 'start_time', 'status'], 'calendar_bookings_slot_idx');
             });
         }
 

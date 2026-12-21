@@ -13,7 +13,7 @@ class ReusableBlockResource extends Resource
     protected static ?string $modelLabel = 'بلوک قابل استفاده مجدد';
     protected static ?string $slug = 'reusable-blocks';
     protected static ?int $navigationSort = 8;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'صفحه‌ها و منوها';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('عنوان بلوک')->required()->maxLength(190),
         Forms\Components\TextInput::make('slug')->label('نامک')->nullable()->maxLength(191)

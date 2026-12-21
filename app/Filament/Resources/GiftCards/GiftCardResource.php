@@ -27,7 +27,7 @@ class GiftCardResource extends Resource
     protected static ?string $modelLabel = 'کارت هدیه';
     protected static ?string $slug = 'gift-cards';
     protected static ?int $navigationSort = 24;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
 
     public static function canAccess(): bool
     {

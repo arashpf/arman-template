@@ -13,7 +13,7 @@ class PropertyViewingRequestResource extends Resource
     protected static ?string $modelLabel = 'درخواست بازدید';
     protected static ?string $slug = 'property-viewings';
     protected static ?int $navigationSort = 71;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('real_estate'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('property_id')->label('ملک')->relationship('property','title')->searchable()->required(),

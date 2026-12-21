@@ -13,7 +13,7 @@ class InboundWebhookEventResource extends Resource
     protected static ?string $modelLabel = 'رویداد وب‌هوک';
     protected static ?string $slug = 'inbound-webhook-events';
     protected static ?int $navigationSort = 92;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('inbound_webhooks'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('endpoint.name')->label('نقطه پایانی')->disabled(),

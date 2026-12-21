@@ -13,7 +13,7 @@ class PropertyResource extends Resource
     protected static ?string $modelLabel = 'ملک';
     protected static ?string $slug = 'properties';
     protected static ?int $navigationSort = 70;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('real_estate'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('عنوان')->required()->maxLength(190),

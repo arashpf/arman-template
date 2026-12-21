@@ -29,10 +29,33 @@ use InvalidArgumentException;
 class ClientSiteWizard
 {
     public static function profiles(): array { return config('profiles', []); }
+    /**
+     * Ready themes + Theme Studio custom themes (v9) + the operator's
+     * saved "my themes" from fix-7 (legacy custom:{id} keys), so themes
+     * saved before v9 stay selectable and are never lost in the merge.
+     */
     public static function themes(): array
     {
-        return collect(config('themes', []))->except('palettes')
-            ->map(fn ($t) => $t['name'] ?? '')->all();
+        $options = Theme::options();
+        foreach (ThemeLibrary::customThemes() as $theme) {
+            $options[ThemeLibrary::CUSTOM_PREFIX.$theme['id']] = '★ '.$theme['name'].' (قالب من)';
+        }
+        return $options;
+    }
+
+    /** A theme key the wizard can apply: ready, studio custom, or fix-7 saved. */
+    public static function themeExists(?string $theme): bool
+    {
+        return Theme::exists($theme)
+            || (is_string($theme) && ThemeLibrary::isCustomKey($theme) && ThemeLibrary::exists($theme));
+    }
+
+    /** Design settings for any wizard theme key (see themes()). */
+    public static function themeSettings(string $theme): array
+    {
+        return ThemeLibrary::isCustomKey($theme)
+            ? ThemeLibrary::settingsFor($theme)
+            : ThemeStudio::settingsFor($theme);
     }
     public static function palettes(): array
     {
@@ -122,7 +145,7 @@ class ClientSiteWizard
         $siteName = trim((string) ($data['site_name'] ?? ''));
         if ($siteName === '') throw new InvalidArgumentException('نام سایت لازم است.');
         $domain = self::normalizeDomain($data['domain'] ?? null);
-        $theme = array_key_exists($data['theme'] ?? '', self::themes()) ? $data['theme'] : ($profile['theme'] ?? 'corporate');
+        $theme = self::themeExists($data['theme'] ?? null) ? $data['theme'] : ($profile['theme'] ?? 'corporate');
         $palette = array_key_exists($data['palette'] ?? '', self::palettes()) ? $data['palette'] : ($profile['palette'] ?? 'blue');
 
         return DB::transaction(function () use ($data, $actor, $profileKey, $profile, $siteName, $domain, $theme, $palette) {
@@ -166,6 +189,16 @@ class ClientSiteWizard
 
             ActivityLogger::log('site.wizard_applied', $site,
                 "راه‌اندازی سایت «{$siteName}» با پروفایل {$profile['name']}");
+            $summary['theme'] = ThemeLibrary::isCustomKey($theme)
+                ? ThemeLibrary::name($theme)
+                : (Theme::meta($theme)['name'] ?? $theme);
+            $summary['report'] = [
+                ($created ? 'سایت مشتری ساخته شد' : 'سایت مشتری به‌روز شد').': '.$siteName,
+                'پروفایل: '.$profile['name'].' — قالب: '.$summary['theme'],
+                'برگه جدید: '.($summary['pages'] ?? 0).' — منو: '.($summary['menus'] ?? 0)
+                    .' — محصول نمونه: '.($summary['products'] ?? 0).' — مقاله نمونه: '.($summary['articles'] ?? 0),
+                'اجرای دوباره ویزارد برگه و منوی تکراری نمی‌سازد.',
+            ];
             return [
                 'site' => $site->fresh(), 'created' => $created,
                 'summary' => $summary,
@@ -278,8 +311,13 @@ class ClientSiteWizard
             Setting::set($prefix.$key, $value, $group);
         $set('site_name', trim((string) $data['site_name']));
         if (filled($data['site_tagline'] ?? null)) $set('site_tagline', trim((string) $data['site_tagline']));
-        $set('active_theme', $theme, 'theme');
-        $set('color_palette', $palette, 'theme');
+        // v9+fix-7 merge: one run applies the whole template — ready
+        // defaults, a Theme Studio custom theme, or a saved fix-7 "my
+        // theme" — colours/layout/CSS, not just the theme name. An
+        // explicitly chosen palette wins only for ready themes; a saved
+        // custom design keeps its own palette.
+        foreach (self::themeSettings($theme) as $key => $value) $set($key, $value, 'theme');
+        if (Theme::isReady($theme)) $set('color_palette', $palette, 'theme');
         if (!empty($data['primary_color']) && Design::isColor($data['primary_color'])) {
             $set('brand_primary_color', $data['primary_color'], 'brand');
             $set('primary_color', $data['primary_color'], 'theme');

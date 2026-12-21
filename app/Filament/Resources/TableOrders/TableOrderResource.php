@@ -15,7 +15,7 @@ class TableOrderResource extends Resource
     protected static ?string $modelLabel = 'سفارش میز';
     protected static ?string $slug = 'table-orders';
     protected static ?int $navigationSort = 34;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('restaurant'); }
     public static function getNavigationBadge(): ?string
     {

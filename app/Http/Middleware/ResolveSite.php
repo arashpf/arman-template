@@ -24,6 +24,12 @@ class ResolveSite
                     && !in_array($request->getHost(), ['localhost', '127.0.0.1', '::1'], true)) {
                     abort(404);
                 }
+                // v10: in the panel, the project opened from the project
+                // home (session) wins over the host name.
+                if ($request->is('admin', 'admin/*') && $request->hasSession()) {
+                    $openedId = $request->session()->get('arman_current_site_id');
+                    if ($openedId && ($opened = Site::find($openedId))) $site = $opened;
+                }
                 CurrentSite::set($site);
             } else {
                 CurrentSite::set(null);

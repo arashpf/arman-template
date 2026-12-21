@@ -14,7 +14,7 @@ class CalendarBookingResource extends Resource
     protected static ?string $modelLabel = 'رزرو';
     protected static ?string $slug = 'calendar-bookings';
     protected static ?int $navigationSort = 37;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('calendar_booking'); }
     public static function getNavigationBadge(): ?string
     {

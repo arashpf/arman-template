@@ -20,6 +20,7 @@ class ProductResource extends Resource
     protected static ?string $model = Product::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
     protected static ?string $navigationLabel = 'محصولات';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     protected static ?string $modelLabel = 'محصول';
     protected static ?string $slug = 'products';
     protected static ?int $navigationSort = 3;

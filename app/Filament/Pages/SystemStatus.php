@@ -21,7 +21,7 @@ class SystemStatus extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-server-stack';
     protected static ?string $navigationLabel = 'وضعیت سیستم و بکاپ';
     protected static ?string $title = 'وضعیت سیستم، سلامت، به‌روزرسانی و بکاپ';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     protected static ?int $navigationSort = 51;
     protected string $view = 'filament.pages.system-status';
 

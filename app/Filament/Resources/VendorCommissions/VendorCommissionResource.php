@@ -13,7 +13,7 @@ class VendorCommissionResource extends Resource
     protected static ?string $modelLabel = 'کمیسیون';
     protected static ?string $slug = 'vendor-commissions';
     protected static ?int $navigationSort = 61;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('marketplace'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('vendor.name')->label('فروشنده')->disabled(),

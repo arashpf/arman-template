@@ -49,7 +49,7 @@
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $pageDescription }}">
     @if($ogImage)<meta name="twitter:image" content="{{ $ogImage }}">@endif
-    <meta name="theme-color" content="{{ preg_match('/^#[0-9a-fA-F]{6}$/', $settings['primary_color'] ?? '') ? $settings['primary_color'] : (config('themes.' . \App\Support\Theme::active() . '.primary') ?? '#2563eb') }}">
+    <meta name="theme-color" content="{{ preg_match('/^#[0-9a-fA-F]{6}$/', $settings['primary_color'] ?? '') ? $settings['primary_color'] : (\App\Support\Theme::meta()['primary'] ?? '#2563eb') }}">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     @yield('json_ld')
     @yield('head_extra')
@@ -171,8 +171,13 @@
             @endif
         </div>
     </header>
-    @if(request()->boolean('arman_preview') && auth()->user()?->isAdmin())
-        <div class="bg-amber-100 text-amber-900 text-center text-sm py-2" role="status">حالت پیش‌نمایش شخصی‌ساز؛ تغییرات هنوز ذخیره نشده‌اند.</div>
+    @if(\App\Support\Theme::previewing())
+        <div class="bg-amber-100 text-amber-900 text-center text-sm py-2 px-4" role="status">
+            حالت پیش‌نمایش قالب «{{ \App\Support\Theme::meta()['name'] ?? \App\Support\Theme::active() }}»؛ هنوز روی سایت اعمال نشده و بازدیدکننده‌ها آن را نمی‌بینند.
+            <a href="{{ url('/admin/theme-studio') }}" class="font-bold underline">بازگشت به استودیو قالب</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ url('/') }}" class="font-bold underline">دیدن سایت فعلی</a>
+        </div>
     @endif
     @if(session('success'))<div class="container mx-auto px-4 mt-4"><p class="bg-green-50 border border-green-300 text-green-900 rounded-lg px-4 py-3 text-sm" role="status" aria-live="polite">{{ session('success') }}</p></div>@endif
     @if(session('error'))<div class="container mx-auto px-4 mt-4"><p class="bg-red-50 border border-red-300 text-red-900 rounded-lg px-4 py-3 text-sm" role="alert" aria-live="assertive">{{ session('error') }}</p></div>@endif

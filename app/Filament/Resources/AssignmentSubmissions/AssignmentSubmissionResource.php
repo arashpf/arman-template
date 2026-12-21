@@ -13,7 +13,7 @@ class AssignmentSubmissionResource extends Resource
     protected static ?string $modelLabel = 'پاسخ تکلیف';
     protected static ?string $slug = 'assignment-submissions';
     protected static ?int $navigationSort = 77;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('learning_paths'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('assignment.title')->label('تکلیف')->disabled(),

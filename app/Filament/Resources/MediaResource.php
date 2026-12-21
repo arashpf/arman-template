@@ -14,6 +14,7 @@ class MediaResource extends Resource
     protected static ?string $model = Media::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
     protected static ?string $navigationLabel = 'رسانه‌ها';
+    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
     protected static ?string $modelLabel = 'رسانه';
     protected static ?int $navigationSort = 5;
     /** Explicit whitelist. SVG is intentionally not allowed (stored XSS risk). */

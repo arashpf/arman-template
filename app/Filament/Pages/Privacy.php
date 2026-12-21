@@ -15,7 +15,7 @@ class Privacy extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
     protected static ?string $navigationLabel = 'حریم خصوصی';
     protected static ?string $title = 'حریم خصوصی و نگهداری داده';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 55;
     protected string $view = 'filament.pages.v8-privacy';
 

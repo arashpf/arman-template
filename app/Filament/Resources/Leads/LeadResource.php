@@ -16,7 +16,7 @@ class LeadResource extends Resource
     protected static ?string $modelLabel = 'لید';
     protected static ?string $slug = 'leads';
     protected static ?int $navigationSort = 9;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function getNavigationBadge(): ?string
     {
         try { $n = Lead::where('status', 'new')->count(); } catch (\Throwable) { return null; }

@@ -13,7 +13,7 @@ class SupplierResource extends Resource
     protected static ?string $modelLabel = 'تأمین‌کننده';
     protected static ?string $slug = 'suppliers';
     protected static ?int $navigationSort = 80;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('industrial_ops'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام تأمین‌کننده')->required()->maxLength(190),

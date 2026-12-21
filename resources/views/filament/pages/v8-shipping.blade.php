@@ -47,7 +47,7 @@
                         <td class="flex flex-wrap gap-1 py-1">
                             <a class="text-primary-600 hover:underline" target="_blank" href="{{ route('v8.shipments.label', $shipment->id) }}">برچسب</a>
                             @foreach(\App\Services\Shipping\ShipmentService::TRANSITIONS[$shipment->status] ?? [] as $next)
-                                <button type="button" wire:click="transition({{ $shipment->id }}, '{{ $next }}')" class="text-primary-600 hover:underline">{{ $statuses[$next] ?? $next }}</button>
+                                <button type="button" wire:click="transitionShipment({{ $shipment->id }}, '{{ $next }}')" class="text-primary-600 hover:underline">{{ $statuses[$next] ?? $next }}</button>
                             @endforeach
                         </td>
                     </tr>

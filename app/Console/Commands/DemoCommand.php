@@ -9,7 +9,7 @@ class DemoCommand extends Command
     public function handle(): int
     {
         $kit = $this->argument('kit');
-        if (!isset(config('profiles.'.$kit))) {
+        if (config('profiles.'.$kit) === null) {
             $this->error('کیت نامعتبر است؛ یکی از پروفایل‌های config/profiles.php را انتخاب کنید.');
             return self::FAILURE;
         }

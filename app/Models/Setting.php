@@ -22,6 +22,7 @@ class Setting extends Model
             || in_array(self::baseKey($key), self::ENCRYPTED_KEYS, true);
     }
     private const CACHE_TTL = 3600;
+    private static bool $resolvingMultisite = false;
     public static function get(string $key, mixed $default = null): mixed
     {
         // Customizer live preview: an admin draft in the session wins when
@@ -29,17 +30,26 @@ class Setting extends Model
         if (!in_array(self::baseKey($key), self::ENCRYPTED_KEYS, true)) {
             try {
                 if (request()?->boolean('arman_preview') && auth()->user()?->isAdmin()) {
-                    $draft = session('arman_preview_settings', []);
-                    if (is_array($draft) && array_key_exists($key, $draft)) return $draft[$key];
+                    // fix-10: draft derived from ?arman_preview_theme=...
+                    // (per-card live preview) or the customizer session.
+                    $draft = \App\Support\Theme::previewSettings();
+                    if (array_key_exists($key, $draft)) return $draft[$key];
                 }
             } catch (Throwable) {}
         }
         // Multisite override: a row keyed "site:{id}:{key}" wins over the
         // global value, so the unique index on settings.key stays intact.
         $siteId = \App\Support\CurrentSite::id();
-        if ($siteId && !str_starts_with($key, 'site:') && \App\Support\Modules::enabled('multisite')) {
-            $override = static::get("site:{$siteId}:{$key}");
-            if ($override !== null) return $override;
+        if ($siteId && !self::$resolvingMultisite && !str_starts_with($key, 'site:')) {
+            self::$resolvingMultisite = true;
+            try {
+                if (\App\Support\Modules::enabled('multisite')) {
+                    $override = static::get("site:{$siteId}:{$key}");
+                    if ($override !== null) return $override;
+                }
+            } finally {
+                self::$resolvingMultisite = false;
+            }
         }
         $value = cache()->remember("setting.{$key}", self::CACHE_TTL, function () use ($key) {
             return static::where('key', $key)->value('value');

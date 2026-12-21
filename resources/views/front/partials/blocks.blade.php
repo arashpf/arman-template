@@ -236,6 +236,9 @@
                 @include('front.partials.blocks', ['blocks'=>$reusable->blocks ?? [], 'blockDepth'=>$blockDepth + 1])
             @endif
             @break
+        @case('raw_code')
+            {!! $d['code'] ?? '' !!}
+            @break
         @case('contact_form')
             <div class="max-w-2xl mx-auto">
                 @if(!empty($d['title']))<h2 class="text-2xl font-bold mb-8 text-center">{{ $d['title'] }}</h2>@endif

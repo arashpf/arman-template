@@ -13,7 +13,7 @@ class RestaurantMenuItemResource extends Resource
     protected static ?string $modelLabel = 'قلم منو';
     protected static ?string $slug = 'restaurant-menu-items';
     protected static ?int $navigationSort = 32;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('restaurant'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('نام غذا / نوشیدنی')->required()->maxLength(190),

@@ -48,7 +48,7 @@ class SafeLogReader
             '/\bbase64:[A-Za-z0-9+\/=]{16,}/' => 'base64:••••',
             // absolute unix/windows paths
             '#(?:/[A-Za-z0-9._\-]+){2,}#' => '…',
-            '/[A-Za-z]:\\\\(?:[^\s\\\\]+\\)+[^\s]*/' => '…',
+            '/[A-Za-z]:\\\\(?:[^\s\\\\]+\\\\)+[^\s]*/' => '…',
             // emails and Iranian mobile numbers (PII in exception context)
             '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/' => '•••@•••',
             '/\b09\d{9}\b/' => '09•••••••',
@@ -56,7 +56,8 @@ class SafeLogReader
             '/\(SQL:.*$/s' => '(SQL: …)',
         ];
         foreach ($patterns as $pattern => $replacement) {
-            $text = preg_replace($pattern, $replacement, $text) ?? $text;
+            // @: a broken pattern must never 500 the panel (fix-7).
+            $text = @preg_replace($pattern, $replacement, $text) ?? $text;
         }
         return trim($text);
     }

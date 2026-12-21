@@ -13,7 +13,7 @@ class LowStock extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
     protected static ?string $navigationLabel = 'موجودی کم';
     protected static ?string $title = 'هشدار موجودی کم';
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     protected static ?int $navigationSort = 27;
     protected string $view = 'filament.pages.low-stock';
 

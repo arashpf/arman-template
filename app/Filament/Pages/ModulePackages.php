@@ -23,7 +23,7 @@ class ModulePackages extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-archive-box-arrow-down';
     protected static ?string $navigationLabel = 'نصب ماژول (ZIP)';
     protected static ?string $title = 'بسته‌های ماژول';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 51;
     protected string $view = 'filament.pages.module-packages';
 

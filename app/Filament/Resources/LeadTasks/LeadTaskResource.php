@@ -15,7 +15,7 @@ class LeadTaskResource extends Resource
     protected static ?string $modelLabel = 'وظیفه پیگیری';
     protected static ?string $slug = 'lead-tasks';
     protected static ?int $navigationSort = 11;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function getNavigationBadge(): ?string
     {
         try { $n = LeadTask::due()->count(); } catch (\Throwable) { return null; }

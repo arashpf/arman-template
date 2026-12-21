@@ -27,7 +27,7 @@ class OrderResource extends Resource
     protected static ?string $modelLabel = 'سفارش';
     protected static ?string $slug = 'orders';
     protected static ?int $navigationSort = 20;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
 
     /**
      * Orders stay reachable for admin/shop manager even if the cart is later
@@ -290,14 +290,13 @@ class OrderResource extends Resource
             try { return \App\Services\InvoiceService::invoiceUrl($order); } catch (Throwable) {}
         }
         $token = $order->invoice_token ?? null;
+        // fix-7: the real routes are invoice.show / invoice.token; the old
+        // orders.invoice / admin.orders.invoice names never existed.
+        if ($token && Route::has('invoice.token')) {
+            return route('invoice.token', ['number' => $order->number, 'token' => $token]);
+        }
         if (Route::has('invoice.show')) {
-            return route('invoice.show', ['number' => $order->number, 'token' => $token]);
-        }
-        if ($token && Route::has('orders.invoice')) {
-            return route('orders.invoice', ['number' => $order->number, 'token' => $token]);
-        }
-        if (Route::has('admin.orders.invoice')) {
-            return route('admin.orders.invoice', ['order' => $order->getKey()]);
+            return route('invoice.show', ['number' => $order->number]);
         }
         return null;
     }

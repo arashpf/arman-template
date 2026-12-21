@@ -13,7 +13,7 @@ class ConsultationRequestResource extends Resource
     protected static ?string $modelLabel = 'درخواست مشاوره';
     protected static ?string $slug = 'consultation-requests';
     protected static ?int $navigationSort = 38;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('consultation'); }
     public static function getNavigationBadge(): ?string
     {

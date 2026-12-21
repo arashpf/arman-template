@@ -9,6 +9,7 @@ class MediaFolderResource extends Resource
     protected static ?string $model = MediaFolder::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-folder';
     protected static ?string $navigationLabel = 'پوشه‌های رسانه'; protected static ?string $modelLabel = 'پوشه‌های رسانه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
     protected static ?string $slug = 'media-folders'; protected static ?int $navigationSort = 6;
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام پوشه')->required()->maxLength(120),

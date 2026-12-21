@@ -13,7 +13,7 @@ class VendorResource extends Resource
     protected static ?string $modelLabel = 'فروشنده';
     protected static ?string $slug = 'vendors';
     protected static ?int $navigationSort = 60;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('marketplace'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام فروشنده')->required()->maxLength(190),

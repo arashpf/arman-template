@@ -17,11 +17,12 @@ class Customizer extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-paint-brush';
     protected static ?string $navigationLabel = 'شخصی‌ساز قالب و برند';
     protected static ?string $title = 'شخصی‌ساز گرافیک، برند، هدر و فوتر';
-    protected static string|\UnitEnum|null $navigationGroup = 'راه‌اندازی سایت';
+    protected static string|\UnitEnum|null $navigationGroup = 'قالب و ظاهر';
     protected static ?int $navigationSort = 2;
     protected string $view = 'filament.pages.customizer';
     public ?array $data = [];
     public string $importJson = '';
+    public string $newThemeName = '';
     public const KEYS = [
         'site_name','site_tagline','site_logo','site_logo_dark','site_favicon','og_image',
         'active_theme','color_palette','primary_color','secondary_color','accent_color','surface_color',
@@ -65,7 +66,7 @@ class Customizer extends Page implements HasForms
             'media' => Forms\Components\Select::make($key)->searchable()->nullable()
                 ->options(fn () => Media::where('mime_type','like','image/%')->where('mime_type','!=','image/svg+xml')->pluck('filename','id')),
             'color' => Forms\Components\ColorPicker::make($key)->hex(),
-            'select' => Forms\Components\Select::make($key)->options($meta['options'] ?? []),
+            'select' => Forms\Components\Select::make($key)->options($key === 'active_theme' ? \App\Support\Theme::options() : ($meta['options'] ?? [])),
             'toggle' => Forms\Components\Toggle::make($key),
             'number' => Forms\Components\TextInput::make($key)->numeric(),
             default => Forms\Components\TextInput::make($key),
@@ -86,19 +87,78 @@ class Customizer extends Page implements HasForms
         ];
     }
 
-    /** کتابخانه قالب (v7): اعمال قالب + پالت و پیش‌فرض‌های آن روی فرم (قبل از ذخیره). */
+    /** کتابخانه قالب: اعمال قالب آماده/استودیو/«قالب من» روی فرم (قبل از ذخیره). */
     public function applyTheme(string $theme): void
     {
         abort_unless(static::canAccess(), 403);
-        $themes = collect(config('themes', []))->except('palettes');
-        abort_unless($themes->has($theme), 404);
-        $meta = $themes->get($theme);
-        $this->data['active_theme'] = $theme;
-        if (!empty($meta['palette'])) $this->data['color_palette'] = $meta['palette'];
-        foreach ((array) ($meta['defaults'] ?? []) as $key => $value) {
+        $legacy = \App\Support\ThemeLibrary::isCustomKey($theme);
+        abort_unless($legacy ? \App\Support\ThemeLibrary::exists($theme) : \App\Support\Theme::exists($theme), 404);
+        $settings = $legacy
+            ? \App\Support\ThemeLibrary::settingsFor($theme)
+            : \App\Support\ThemeStudio::settingsFor($theme);
+        foreach ($settings as $key => $value) {
             if (in_array($key, self::KEYS, true)) $this->data[$key] = $value;
         }
-        Notification::make()->title('قالب «'.($meta['name'] ?? $theme).'» روی فرم اعمال شد؛ با پیش‌نمایش ببینید و ذخیره کنید')->success()->send();
+        $name = $legacy ? \App\Support\ThemeLibrary::name($theme)
+            : (\App\Support\Theme::meta($theme)['name'] ?? $theme);
+        Notification::make()->title('قالب «'.$name.'» روی فرم اعمال شد؛ با پیش‌نمایش ببینید و ذخیره کنید')->success()->send();
+    }
+
+    /** fix-7 «قالب‌های من»: ذخیره طراحی فعلی فرم برای سایت‌های بعدی. */
+    public function saveAsMyTheme(): void
+    {
+        abort_unless(static::canAccess(), 403);
+        try {
+            $state = $this->form->getState();
+            $base = (string) ($state['active_theme'] ?? 'corporate');
+            if (!\App\Support\Theme::isReady($base)) {
+                $base = \App\Support\Theme::base($base);
+            }
+            $theme = \App\Support\ThemeLibrary::saveCustom($this->newThemeName, $base, $state);
+            $this->newThemeName = '';
+            \App\Support\ActivityLogger::log('theme.custom_saved', null, 'قالب سفارشی «'.$theme['name'].'» ذخیره شد');
+            Notification::make()->title('قالب «'.$theme['name'].'» در «قالب‌های من» ذخیره شد')->success()->send();
+        } catch (\InvalidArgumentException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
+    }
+
+    public function deleteMyTheme(string $key): void
+    {
+        abort_unless(static::canAccess(), 403);
+        if (\App\Support\ThemeLibrary::deleteCustom($key)) {
+            Notification::make()->title('قالب سفارشی حذف شد')->success()->send();
+        }
+    }
+
+    /** خروجی JSON یک «قالب من» (fix-7) برای استفاده در سایت دیگر. */
+    public function exportMyTheme(string $key)
+    {
+        abort_unless(static::canAccess(), 403);
+        abort_unless(\App\Support\ThemeLibrary::exists($key), 404);
+        $payload = \App\Support\ThemeLibrary::exportPayload($key);
+        return response()->streamDownload(
+            fn () => print(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)),
+            'arman-theme-'.preg_replace('/[^a-z0-9-]+/i', '-', $key).'.json',
+            ['Content-Type' => 'application/json']
+        );
+    }
+
+    /** پیش‌نمایش زنده یک قالب بدون اعمال/ذخیره (فقط مدیر واردشده). */
+    public function previewTheme(string $theme)
+    {
+        abort_unless(static::canAccess(), 403);
+        if (\App\Support\ThemeLibrary::isCustomKey($theme)) {
+            abort_unless(\App\Support\ThemeLibrary::exists($theme), 404);
+            $settings = \App\Support\ThemeLibrary::settingsFor($theme);
+            session([
+                'arman_preview_theme' => $settings['active_theme'] ?? 'corporate',
+                'arman_preview_settings' => $settings,
+            ]);
+            return redirect()->to(url('/?arman_preview=1'));
+        }
+        abort_unless(\App\Support\Theme::exists($theme), 404);
+        return redirect()->to(\App\Support\ThemeStudio::startPreview($theme));
     }
 
     /** خروجی JSON تنظیمات قالب/برند (فقط کلیدهای مجاز شخصی‌ساز). */
@@ -132,13 +192,16 @@ class Customizer extends Page implements HasForms
         $applied = 0;
         foreach ($settings as $key => $value) {
             if (!in_array($key, self::KEYS, true) || !is_scalar($value)) continue;
-            if ($key === 'active_theme' && !collect(config('themes', []))->except('palettes')->has($value)) continue;
+            if ($key === 'active_theme' && !\App\Support\Theme::exists((string) $value)) continue;
             if ($key === 'custom_css' && strlen((string) $value) > 20000) continue;
             $group = 'theme';
             foreach (config('site_settings') as $g => $fields) if (array_key_exists($key, $fields)) { $group = $g; break; }
             Setting::set($key, (string) $value, $group);
             $applied++;
         }
+        // fix-7 merge: keep the imported design as one of "my themes"
+        // too, so it can be re-applied to the next client site in one click.
+        try { \App\Support\ThemeLibrary::importPayload($decoded); } catch (\Throwable) {}
         $this->importJson = '';
         $this->mount();
         \App\Support\ActivityLogger::log('customizer.imported', null, 'تنظیمات قالب از JSON وارد شد');
@@ -154,6 +217,10 @@ class Customizer extends Page implements HasForms
     public function save(): void
     {
         abort_unless(static::canAccess(), 403);
+        if (!empty($this->data['active_theme']) && !\App\Support\Theme::exists((string) $this->data['active_theme'])) {
+            Notification::make()->title('قالب انتخاب‌شده وجود ندارد')->danger()->send();
+            return;
+        }
         foreach ($this->form->getState() as $key => $value) {
             if (!in_array($key, self::KEYS, true)) continue;
             $group = 'theme';

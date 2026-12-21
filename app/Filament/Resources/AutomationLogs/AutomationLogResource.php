@@ -13,7 +13,7 @@ class AutomationLogResource extends Resource
     protected static ?string $modelLabel = 'لاگ اتوماسیون';
     protected static ?string $slug = 'automation-logs';
     protected static ?int $navigationSort = 14;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canCreate(): bool { return false; }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('event')->label('رویداد')->disabled(),

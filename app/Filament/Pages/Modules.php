@@ -15,7 +15,7 @@ class Modules extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-puzzle-piece';
     protected static ?string $navigationLabel = 'ماژول‌ها';
     protected static ?string $title = 'ماژول‌ها و افزونه‌ها';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     protected static ?int $navigationSort = 50;
     protected string $view = 'filament.pages.modules';
     public ?array $data = [];

@@ -18,7 +18,7 @@ class AnalyticsDashboard extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
     protected static ?string $navigationLabel = 'آنالیتیکس داخلی';
     protected static ?string $title = 'آنالیتیکس داخلی (حریم‌خصوصی‌محور)';
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 45;
     protected string $view = 'filament.pages.analytics-dashboard';
 

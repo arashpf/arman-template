@@ -10,7 +10,7 @@ class CommentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'نظرات'; protected static ?string $modelLabel = 'نظرات';
     protected static ?string $slug = 'comments'; protected static ?int $navigationSort = 33;
-    protected static string|\UnitEnum|null $navigationGroup = 'ابزارها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('comments'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120),

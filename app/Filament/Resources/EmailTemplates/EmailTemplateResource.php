@@ -14,7 +14,7 @@ class EmailTemplateResource extends Resource
     protected static ?string $modelLabel = 'قالب ایمیل';
     protected static ?string $slug = 'email-templates';
     protected static ?int $navigationSort = 61;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('key')->label('رویداد')->options(EmailTemplate::KEYS)->required()->live(),
         Forms\Components\Select::make('locale')->label('زبان')->options(['fa' => 'فارسی', 'en' => 'English'])->default('fa')->required(),

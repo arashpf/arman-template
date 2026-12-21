@@ -10,7 +10,7 @@ class CustomFormResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'فرم‌ساز'; protected static ?string $modelLabel = 'فرم‌ساز';
     protected static ?string $slug = 'custom-forms'; protected static ?int $navigationSort = 30;
-    protected static string|\UnitEnum|null $navigationGroup = 'ابزارها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('forms'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('عنوان فرم')->required()->maxLength(190),

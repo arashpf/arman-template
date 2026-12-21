@@ -10,7 +10,7 @@ class SiteResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-globe-alt';
     protected static ?string $navigationLabel = 'سایت‌ها (چندسایته)'; protected static ?string $modelLabel = 'سایت‌ها (چندسایته)';
     protected static ?string $slug = 'sites'; protected static ?int $navigationSort = 41;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('multisite'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام سایت')->required()->maxLength(120),

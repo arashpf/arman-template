@@ -14,7 +14,7 @@ class WebhookResource extends Resource
     protected static ?string $modelLabel = 'وب‌هوک';
     protected static ?string $slug = 'webhooks';
     protected static ?int $navigationSort = 60;
-    protected static string|\UnitEnum|null $navigationGroup = 'سیستم';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120),
         Forms\Components\TextInput::make('url')->label('نشانی مقصد (URL)')->required()->url()->maxLength(500)

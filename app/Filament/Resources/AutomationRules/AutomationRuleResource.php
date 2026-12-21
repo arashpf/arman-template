@@ -14,7 +14,7 @@ class AutomationRuleResource extends Resource
     protected static ?string $modelLabel = 'قاعده اتوماسیون';
     protected static ?string $slug = 'automation-rules';
     protected static ?int $navigationSort = 13;
-    protected static string|\UnitEnum|null $navigationGroup = 'مشتریان';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام قاعده')->required()->maxLength(190)->columnSpanFull(),
         Forms\Components\Select::make('event')->label('رویداد')->options(AutomationRule::EVENTS)->required(),

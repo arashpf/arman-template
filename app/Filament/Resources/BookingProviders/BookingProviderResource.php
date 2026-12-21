@@ -13,7 +13,7 @@ class BookingProviderResource extends Resource
     protected static ?string $modelLabel = 'ارائه‌دهنده';
     protected static ?string $slug = 'booking-providers';
     protected static ?int $navigationSort = 35;
-    protected static string|\UnitEnum|null $navigationGroup = 'ماژول‌های تکمیلی';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('calendar_booking'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120),

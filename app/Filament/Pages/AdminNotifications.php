@@ -16,6 +16,7 @@ class AdminNotifications extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bell';
     protected static ?string $navigationLabel = 'اعلان‌ها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?string $title = 'اعلان‌های پنل';
     protected static ?int $navigationSort = 2;
     protected string $view = 'filament.pages.admin-notifications';

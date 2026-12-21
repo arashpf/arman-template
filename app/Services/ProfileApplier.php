@@ -28,7 +28,15 @@ class ProfileApplier
         $summary = ['profile'=>$key,'pages'=>0,'menus'=>0,'products'=>0,'articles'=>0,'showcase'=>0];
 
         Setting::set('site_profile', $key, 'general');
-        Setting::set('active_theme', $profile['theme'] ?? 'corporate', 'theme');
+        // fix-7 merge: apply the theme's full design defaults (palette,
+        // colours, header/footer/hero), not only its name.
+        try {
+            foreach (\App\Support\ThemeStudio::settingsFor($profile['theme'] ?? 'corporate') as $k => $v) {
+                Setting::set($k, $v, 'theme');
+            }
+        } catch (\Throwable) {
+            Setting::set('active_theme', $profile['theme'] ?? 'corporate', 'theme');
+        }
         $mode = $profile['commerce_mode'] ?? 'catalog';
         Setting::set('commerce_mode', $mode, 'commerce');
         Setting::set('shop_enabled', $mode === 'direct' ? '1' : '0', 'commerce');

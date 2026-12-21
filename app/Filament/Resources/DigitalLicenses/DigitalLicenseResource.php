@@ -13,7 +13,7 @@ class DigitalLicenseResource extends Resource
     protected static ?string $modelLabel = 'لایسنس';
     protected static ?string $slug = 'digital-licenses';
     protected static ?int $navigationSort = 65;
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('digital_licenses'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('product_id')->label('محصول')->relationship('product','title')->searchable()->nullable(),

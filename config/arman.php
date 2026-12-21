@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '8.0.0',
+    'version' => '9.0.0',
     'update_repository' => env('ARMAN_UPDATE_REPOSITORY', 'arashpf/arman-template'),
     'backup_path' => env('ARMAN_BACKUP_PATH', storage_path('app/backups')),
 

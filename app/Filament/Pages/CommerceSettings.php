@@ -26,7 +26,7 @@ class CommerceSettings extends Page implements HasForms
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'تجارت و سبد خرید';
     protected static ?string $title = 'تجارت و سبد خرید';
-    protected static string|\UnitEnum|null $navigationGroup = 'فروشگاه';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     protected static ?int $navigationSort = 19;
     protected string $view = 'filament.pages.commerce-settings';
     public ?array $data = [];
