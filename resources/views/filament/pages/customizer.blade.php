@@ -9,8 +9,15 @@
         .device-frame iframe{width:100%;border:1px solid #d1d5db;border-radius:12px;background:#fff}
         @media (prefers-reduced-motion:reduce){.device-frame{transition:none}}
     </style>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+        @foreach(\App\Filament\Pages\Customizer::SECTIONS as $key => $label)
+            <x-filament::button size="sm" type="button" wire:click="selectSection('{{ $key }}')"
+                :color="$this->section === $key ? 'primary' : 'gray'">{{ $label }}</x-filament::button>
+        @endforeach
+    </div>
     <p class="text-sm opacity-80">تغییرها را با «پیش‌نمایش زنده» قبل از ذخیره در صفحه اصلی ببینید؛ پیش‌نمایش فقط برای مدیر واردشده فعال است.</p>
 
+    @if($this->section === 'library')
     {{-- کتابخانه قالب v7 --}}
     <x-filament::section>
         <x-slot name="heading">کتابخانه قالب</x-slot>
@@ -113,7 +120,10 @@
         @endif
     </x-filament::section>
 
+    @endif
+    @if($this->section !== 'library')
     <form wire:submit="save">{{ $this->form }}</form>
+    @endif
 
     {{-- پیش‌نمایش دستگاه + ورود JSON --}}
     <x-filament::section>

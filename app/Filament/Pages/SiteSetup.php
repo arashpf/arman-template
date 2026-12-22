@@ -42,7 +42,7 @@ class SiteSetup extends Page
     }
     public function getViewData(): array
     {
-        $site = CurrentSite::get();
+        $site = (session('arman_current_site_id') ? \App\Models\Site::find(session('arman_current_site_id')) : null) ?: CurrentSite::get(); if ($site) CurrentSite::set($site);
         $settings = $site && is_array($site->settings) ? $site->settings : [];
         $theme = (string) ($settings['active_theme'] ?? Setting::get('active_theme', 'corporate'));
         $homePage = null;

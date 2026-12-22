@@ -10,6 +10,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\ProjectHome;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Facades\FilamentView;
@@ -61,6 +62,12 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make()->label('تحویل و انتشار'),
                 NavigationGroup::make()->label('پیشرفته')->collapsed(),
             ])
+            // v12: customizer sub-menu — each button opens only its section.
+            ->navigationItems(collect(\App\Filament\Pages\Customizer::SECTIONS)->map(fn ($label, $key) =>
+                NavigationItem::make('↳ '.$label)->group('قالب و ظاهر')->sort(3)
+                    ->url(fn (): string => \App\Filament\Pages\Customizer::getUrl().'?section='.$key)
+                    ->isActiveWhen(fn (): bool => request()->is('admin/customizer') && request()->query('section', 'general') === $key)
+            )->all())
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

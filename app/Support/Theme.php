@@ -75,7 +75,7 @@ class Theme
     public static function previewKey(): ?string
     {
         try {
-            if (!request()?->boolean('arman_preview') || !auth()->user()?->isAdmin()) return null;
+            if ((!request()?->boolean('arman_preview') && !request()?->query('arman_preview_theme')) || !auth()->user()?->isAdmin()) return null;
             $key = request()?->query('arman_preview_theme');
             if (!is_string($key) || $key === '') $key = session('arman_preview_theme');
             if (!is_string($key) || $key === '') return null;

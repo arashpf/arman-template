@@ -33,6 +33,8 @@ class CreateMedia extends CreateRecord
             \App\Jobs\GenerateImageVariants::dispatch($this->record->id);
         }
         \App\Http\Middleware\GuestPageCache::invalidate();
+        \Filament\Notifications\Notification::make()->success()
+            ->title('رسانه آپلود شد')->body('لینک مستقیم: '.$this->record->url)->send();
     }
-    protected function getRedirectUrl(): string { return static::getResource()::getUrl('index'); }
+    protected function getRedirectUrl(): string { return static::getResource()::getUrl('edit', ['record' => $this->record]); }
 }

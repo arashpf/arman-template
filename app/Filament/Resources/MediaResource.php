@@ -29,6 +29,10 @@ class MediaResource extends Resource
             Forms\Components\TextInput::make('alt')->label('متن جایگزین (alt)')->maxLength(190),
             Forms\Components\TextInput::make('title')->label('عنوان')->maxLength(190),
             Forms\Components\Textarea::make('caption')->label('توضیح تصویر')->rows(2)->maxLength(500),
+            Forms\Components\TextInput::make('direct_url')->label('لینک مستقیم فایل (برای استفاده در کد)')
+                ->readOnly()->dehydrated(false)->extraInputAttributes(['onclick'=>'this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value)'])->visible(fn ($record) => $record !== null)
+                ->formatStateUsing(fn ($record) => $record?->url)
+                ->helperText('روی لینک کلیک کنید تا کپی شود؛ در HTML/CSS استفاده کنید.'),
             Forms\Components\Select::make('folder_id')->label('پوشه')->nullable()->searchable()
                 ->options(fn () => \App\Models\MediaFolder::pluck('name','id')),
         ]);
@@ -43,6 +47,8 @@ class MediaResource extends Resource
             Tables\Columns\TextColumn::make('folder.name')->label('پوشه')->placeholder('—'),
             Tables\Columns\TextColumn::make('mime_type')->label('نوع'),
             Tables\Columns\TextColumn::make('size')->label('حجم')->formatStateUsing(fn ($s) => number_format(((int)$s)/1024, 1).' KB'),
+            Tables\Columns\TextColumn::make('direct_url')->label('لینک مستقیم')->copyable()
+                ->getStateUsing(fn (Media $r) => $r->url)->limit(40),
             Tables\Columns\TextColumn::make('created_at')->label('تاریخ')->dateTime('Y-m-d'),
         ])->filters([
             Tables\Filters\SelectFilter::make('folder_id')->label('پوشه')

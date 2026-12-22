@@ -55,7 +55,7 @@
             ];
         }
         $selectedCard = collect($themeCards)->firstWhere('key', $selectedTheme);
-        $previewUrl = fn (string $key): string => url('/?arman_preview=1&arman_preview_theme='.urlencode($key));
+        $previewUrl = fn (string $key): string => url('/?arman_preview_theme='.urlencode($key));
     @endphp
     <div class="arman-wizard">
         {{-- v11: step indicator, one step per screen --}}
@@ -88,7 +88,7 @@
                                 @endforeach
                             </div>
                         @endif
-                        <x-filament::button size="sm" wire:click="selectTheme(@js($card['key']))"
+                        <x-filament::button size="sm" type="button" wire:click="selectTheme('{{ $card['key'] }}')"
                             :color="$selectedTheme === $card['key'] ? 'success' : 'primary'">
                             {{ $selectedTheme === $card['key'] ? '✓ این قالب انتخاب شده' : 'انتخاب این قالب' }}
                         </x-filament::button>
@@ -137,7 +137,7 @@
             <x-slot name="heading">پیش‌نمایش زنده سایت</x-slot>
             <x-slot name="description">هر مرحله را که رد کنید این پیش‌نمایش تازه می‌شود.</x-slot>
             <div class="arman-preview arman-preview-big" wire:key="live-{{ $this->previewKey }}">
-                <iframe src="{{ $previewUrl($selectedTheme ?: 'corporate') }}&v={{ $this->previewKey }}" title="پیش‌نمایش زنده سایت"></iframe>
+                <iframe src="{{ $previewUrl($selectedTheme ?: 'corporate') }}" title="پیش‌نمایش زنده سایت"></iframe>
             </div>
             <div class="arman-continue">
                 <x-filament::button tag="a" href="{{ url('/') }}" target="_blank" color="gray">مشاهده سایت در صفحه کامل</x-filament::button>

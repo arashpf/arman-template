@@ -311,4 +311,5 @@
     });
 })();
 </script>
+@if(filled(trim((string) ($product->custom_code ?? '')))){!! \App\Support\CustomCode::render($product->custom_code) !!}@endif
 @endsection

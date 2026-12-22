@@ -14,7 +14,9 @@ class Setting extends Model
      */
     public const SECRET_KEYS = [
         'zibal_merchant', 'commerce_offline_account_info', 'ai_api_key_encrypted',
-        'custom_css', 'head_scripts', 'footer_scripts',
+        'custom_css', 'head_scripts', 'footer_scripts', 'header_custom_code', 'footer_custom_code',
+        'general_custom_code','brand_custom_code','theme_custom_code','commerce_custom_code',
+        'global_custom_css','global_custom_js','head_custom_code','body_end_custom_code',
     ];
     public static function isSecretKey(string $key): bool
     {
@@ -44,8 +46,10 @@ class Setting extends Model
             self::$resolvingMultisite = true;
             try {
                 if (\App\Support\Modules::enabled('multisite')) {
-                    $override = static::get("site:{$siteId}:{$key}");
-                    if ($override !== null) return $override;
+                    // v12: an explicit '0'/'' override (toggle off) must win
+                    // over the global value, not fall back to it.
+                    $row = static::where('key', "site:{$siteId}:{$key}")->first();
+                    if ($row) return $row->value ?? '0';
                 }
             } finally {
                 self::$resolvingMultisite = false;

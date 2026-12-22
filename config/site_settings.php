@@ -10,6 +10,7 @@ return [
         'site_tagline' => ['label'=>'شعار سایت','type'=>'text','rules'=>['nullable','string','max:190']],
         'about_text' => ['label'=>'متن درباره ما','type'=>'textarea','rules'=>['nullable','string','max:5000']],
         'footer_text' => ['label'=>'متن فوتر','type'=>'textarea','rules'=>['nullable','string','max:1000']],
+        'general_custom_code' => ['label'=>'کد سفارشی بخش عمومی (تزریقی HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
         'enamad_link' => ['label'=>'لینک اینماد','type'=>'text','rules'=>['nullable','url','max:500']],
     ],
     'brand' => [
@@ -19,6 +20,7 @@ return [
         'og_image' => ['label'=>'تصویر اشتراک‌گذاری پیش‌فرض','type'=>'media'],
         'brand_primary_color' => ['label'=>'رنگ اصلی برند','type'=>'color','rules'=>$color],
         'brand_secondary_color' => ['label'=>'رنگ فرعی برند','type'=>'color','rules'=>$color],
+        'brand_custom_code' => ['label'=>'کد سفارشی هویت برند (تزریقی HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
     'contact' => [
         'phone' => ['label'=>'شماره تماس','type'=>'text','rules'=>['nullable','string','max:30']],
@@ -53,6 +55,7 @@ return [
         'content_width' => ['label'=>'عرض محتوا','type'=>'select','options'=>['normal'=>'معمولی','wide'=>'عریض','narrow'=>'باریک','full'=>'تمام‌عرض'],'rules'=>['nullable','in:normal,wide,narrow,full']],
         'logo_height' => ['label'=>'ارتفاع لوگو (پیکسل)','type'=>'number','rules'=>['nullable','integer','between:24,96']],
         'custom_css' => ['label'=>'CSS سفارشی (فقط مدیر)','type'=>'code','rules'=>['nullable','string','max:20000']],
+        'theme_custom_code' => ['label'=>'کد سفارشی قالب و رنگ‌ها (تزریقی HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
     'header' => [
         'header_layout' => ['label'=>'مدل هدر','type'=>'select','options'=>['default'=>'پیش‌فرض','centered'=>'وسط‌چین','minimal'=>'مینیمال','industrial'=>'صنعتی با نوار تماس','shop'=>'فروشگاهی','transparent'=>'شفاف روی هیرو'],'rules'=>['nullable','in:default,centered,minimal,industrial,shop,transparent']],
@@ -63,6 +66,7 @@ return [
         'header_cta_text' => ['label'=>'متن دکمه هدر','type'=>'text','rules'=>['nullable','string','max:60']],
         'header_cta_url' => ['label'=>'لینک دکمه هدر','type'=>'text','rules'=>['nullable','string','max:500']],
         'header_topbar_text' => ['label'=>'متن نوار بالای هدر','type'=>'text','rules'=>['nullable','string','max:190']],
+        'header_custom_code' => ['label'=>'کد سفارشی هدر (HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
     'footer' => [
         'footer_layout' => ['label'=>'مدل فوتر','type'=>'select','options'=>['columns'=>'چندستونه','simple'=>'ساده','industrial'=>'صنعتی','minimal'=>'مینیمال'],'rules'=>['nullable','in:columns,simple,industrial,minimal']],
@@ -71,6 +75,7 @@ return [
         'footer_show_social' => ['label'=>'شبکه‌های اجتماعی در فوتر','type'=>'toggle','rules'=>['nullable','boolean']],
         'footer_show_badges' => ['label'=>'نمادها در فوتر','type'=>'toggle','rules'=>['nullable','boolean']],
         'copyright_text' => ['label'=>'متن کپی‌رایت','type'=>'text','rules'=>['nullable','string','max:255']],
+        'footer_custom_code' => ['label'=>'کد سفارشی فوتر (HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
     // V4 commerce: every capability is an independent switch. A profile only
     // supplies defaults for these keys; nothing here is locked by a profile,
@@ -108,6 +113,7 @@ return [
         'shop_enabled' => ['label'=>'فروشگاه فعال است (سازگاری نسخه قبل)','type'=>'toggle','rules'=>['nullable','boolean']],
         'currency_label' => ['label'=>'واحد پول','type'=>'text','rules'=>['nullable','string','max:30']],
         'order_notification_email' => ['label'=>'ایمیل اطلاع سفارش','type'=>'email','rules'=>['nullable','email','max:190']],
+        'commerce_custom_code' => ['label'=>'کد سفارشی حالت فروش (تزریقی HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
         'comments_require_approval' => ['label'=>'نظرات نیازمند تأیید مدیر','type'=>'toggle','rules'=>['nullable','boolean']],
     ],
     'payment' => [
@@ -143,5 +149,9 @@ return [
         'cookie_consent_text' => ['label'=>'متن رضایت کوکی','type'=>'textarea','rules'=>['nullable','string','max:500']],
         'head_scripts' => ['label'=>'اسکریپت هدر (فقط مدیر؛ خطر امنیتی)','type'=>'code','rules'=>['nullable','string','max:20000']],
         'footer_scripts' => ['label'=>'اسکریپت فوتر (فقط مدیر؛ خطر امنیتی)','type'=>'code','rules'=>['nullable','string','max:20000']],
+        'global_custom_css' => ['label'=>'CSS سراسری سفارشی','type'=>'code','rules'=>['nullable','string','max:50000']],
+        'global_custom_js' => ['label'=>'JS سراسری سفارشی','type'=>'code','rules'=>['nullable','string','max:50000']],
+        'head_custom_code' => ['label'=>'کد سفارشی داخل <head>','type'=>'code','rules'=>['nullable','string','max:50000']],
+        'body_end_custom_code' => ['label'=>'کد سفارشی قبل از </body>','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
 ];

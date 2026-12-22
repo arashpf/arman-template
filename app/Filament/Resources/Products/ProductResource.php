@@ -185,6 +185,10 @@ class ProductResource extends Resource
         }
         $extra[] = Forms\Components\TextInput::make('meta_title')->label('عنوان سئو')->nullable()->maxLength(190);
         $extra[] = Forms\Components\Textarea::make('meta_description')->label('توضیحات متا')->rows(2)->maxLength(320);
+        $sections[] = Section::make('کد سفارشی محصول')->columnSpanFull()->schema([
+            Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این محصول (تزریقی HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()
+                ->helperText('به انتهای صفحه همین محصول اضافه می‌شود؛ خالی یعنی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'),
+        ]);
         $sections[] = Section::make('مشخصات، مرتبط‌ها و سئو')->columnSpanFull()->schema($extra)->columns(2);
 
         return $schema->components($sections);

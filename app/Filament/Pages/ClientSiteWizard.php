@@ -55,7 +55,7 @@ class ClientSiteWizard extends Page implements HasForms
         $profiles = collect(Wizard::profiles())->map(fn ($p) => $p['name'])->all();
         // v11: one step per screen — 1 theme (cards), 2 info, 3 features+customize, 4 review.
         $sections = [
-            Section::make('مرحله ۲) اطلاعات مهم سایت')
+            Section::make('مرحله ۲) اطلاعات مهم سایت')->visible(fn (): bool => $this->step === 2)
                 ->description('نام سایت و مشتری، صنف و دامنه. دامنه خالی یعنی سایت اصلی فعلی؛ دامنه موجود یعنی به‌روزرسانی همان سایت، بدون حذف محتوا.')
                 ->schema([
                     Forms\Components\TextInput::make('site_name')->label('نام سایت / مشتری')->required()->maxLength(120),
@@ -74,13 +74,13 @@ class ClientSiteWizard extends Page implements HasForms
                     Forms\Components\TextInput::make('phone')->label('تلفن تماس')->maxLength(30),
                     Forms\Components\TextInput::make('email')->label('ایمیل تماس')->email()->maxLength(190),
                 ])->columns(2),
-            Section::make('مرحله ۱) انتخاب قالب')
+            Section::make('مرحله ۱) انتخاب قالب')->visible(fn (): bool => $this->step === 1)
                 ->description('از کارت‌های پیش‌نمایش بالای صفحه انتخاب کنید، یا اینجا قالب و پالت را عوض کنید. قالب تازه در «استودیو قالب» ساخته می‌شود.')
                 ->schema([
                     Forms\Components\Select::make('theme')->label('قالب')->options(Wizard::themes())->required()->live(),
                     Forms\Components\Select::make('palette')->label('پالت رنگ')->options(Wizard::palettes())->required(),
                 ])->columns(2),
-            Section::make('مرحله ۳) فیچرهای سایت')
+            Section::make('مرحله ۳) فیچرهای سایت')->visible(fn (): bool => $this->step === 3)
                 ->description('چه چیزهایی برای این مشتری ساخته شود؟')
                 ->schema([
                     Forms\Components\Toggle::make('create_pages')->label('ساخت برگه‌های صنف (فقط اگر نباشند)'),
@@ -88,13 +88,13 @@ class ClientSiteWizard extends Page implements HasForms
                     Forms\Components\Toggle::make('demo_content')->label('محتوای نمونه (محصول/مقاله/نمونه‌کار نمایشی)'),
                     Forms\Components\Toggle::make('pwa_enabled')->label('PWA فعال باشد'),
                 ])->columns(2),
-            Section::make('شخصی‌سازی اولیه')
+            Section::make('شخصی‌سازی اولیه')->visible(fn (): bool => $this->step === 3)
                 ->description('بعد از ساخت، در «شخصی‌ساز قالب و برند» همه‌چیز قابل تغییر است.')
                 ->schema([
                     Forms\Components\TextInput::make('site_tagline')->label('شعار سایت')->maxLength(190),
                     Forms\Components\ColorPicker::make('primary_color')->label('رنگ اصلی برند')->hex(),
                 ])->columns(2),
-            Section::make('مرحله ۴) بررسی، ساخت و تحویل')
+            Section::make('مرحله ۴) بررسی، ساخت و تحویل')->visible(fn (): bool => $this->step === 4)
                 ->description('اول «پیش‌نمایش (بدون ذخیره)» را بزنید، بعد راه‌اندازی کنید و چک‌لیست تحویل را کامل کنید.')
                 ->schema([
                     Forms\Components\Toggle::make('maintenance')->label('شروع در حالت تعمیرات (به‌زودی)'),
@@ -103,13 +103,7 @@ class ClientSiteWizard extends Page implements HasForms
                         ->helperText('فقط وقتی روشن کنید که جایگزینی منوی فعلی مشتری را آگاهانه می‌خواهید.'),
                 ])->columns(2),
         ];
-        $visible = match ($this->step) {
-            2 => [$sections[0]],
-            3 => [$sections[2], $sections[3]],
-            4 => [$sections[4]],
-            default => [$sections[1]],
-        };
-        return $schema->components($visible)->statePath('data');
+        return $schema->components($sections)->statePath('data');
     }
 
     /** Pick a theme from the preview cards (ready, studio, or fix-7 saved). */
@@ -162,15 +156,15 @@ class ClientSiteWizard extends Page implements HasForms
     public function previewWizard(): void
     {
         abort_unless(static::canAccess(), 403);
-        $this->preview = Wizard::preview($this->form->getState());
+        $this->preview = Wizard::preview(array_merge($this->data ?? [], $this->form->getState()));
         $this->result = null;
     }
 
-    public function applyWizard(): void
+    public function applyWizard(): mixed
     {
         abort_unless(static::canAccess(), 403);
         try {
-            $result = Wizard::apply($this->form->getState(), Auth::user());
+            $result = Wizard::apply(array_merge($this->data ?? [], $this->form->getState()), Auth::user());
             $this->result = [
                 'site_name' => $result['site']->name,
                 'domain' => $result['site']->domain,
@@ -186,6 +180,7 @@ class ClientSiteWizard extends Page implements HasForms
                 ->title($result['created'] ? 'سایت مشتری ساخته شد' : 'سایت مشتری به‌روز شد')
                 ->body('چک‌لیست تحویل را در پایین صفحه کامل کنید.')
                 ->send();
+            return redirect(SiteSetup::getUrl());
         } catch (Throwable $e) {
             Notification::make()->danger()->title('راه‌اندازی انجام نشد')->body($e->getMessage())->send();
         }

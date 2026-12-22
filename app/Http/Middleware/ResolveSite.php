@@ -26,7 +26,7 @@ class ResolveSite
                 }
                 // v10: in the panel, the project opened from the project
                 // home (session) wins over the host name.
-                if ($request->is('admin', 'admin/*') && $request->hasSession()) {
+                if ($request->hasSession() && ($request->is('admin', 'admin/*', 'livewire/*') || in_array($request->getHost(), ['localhost','127.0.0.1','::1'], true))) {
                     $openedId = $request->session()->get('arman_current_site_id');
                     if ($openedId && ($opened = Site::find($openedId))) $site = $opened;
                 }

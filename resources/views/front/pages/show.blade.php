@@ -4,6 +4,9 @@
 @section('canonical', route('pages.show', $page->slug))
 @if($page->cover)@section('og_image', $page->cover->url)@endif
 @section('content')
+@if(filled(trim((string) ($page->custom_code ?? ''))) && ($page->custom_code_mode ?? 'inject') === 'replace')
+{!! \App\Support\CustomCode::render($page->custom_code) !!}
+@else
 <section class="py-16"><div class="container mx-auto px-4 {{ $page->template === 'full-width' ? '' : 'max-w-3xl' }}">
     <h1 class="text-3xl font-bold mb-6 {{ $page->template === 'landing' ? 'text-center' : '' }}">{{ $page->title }}</h1>
     @if($page->cover)<img src="{{ $page->cover->url }}" alt="{{ $page->cover->alt ?: $page->title }}" class="w-full rounded-lg mb-8">@endif
@@ -11,4 +14,6 @@
     <div class="leading-8 space-y-4">{!! \App\Support\HtmlSanitizer::clean($page->body) !!}</div>
 </div></section>
 @if(!empty($page->blocks))@include('front.partials.blocks', ['blocks' => $page->blocks])@endif
+@if(filled(trim((string) ($page->custom_code ?? '')))){!! \App\Support\CustomCode::render($page->custom_code) !!}@endif
+@endif
 @endsection

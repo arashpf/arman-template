@@ -26,4 +26,5 @@
     <div class="leading-8 space-y-4">{!! \App\Support\HtmlSanitizer::clean($article->body) !!}</div>
     @include('front.partials.comments', ['comments' => $article->comments, 'commentType' => 'article', 'commentSlug' => $article->slug])
 </div></section>
+@if(filled(trim((string) ($article->custom_code ?? '')))){!! \App\Support\CustomCode::render($article->custom_code) !!}@endif
 @endsection

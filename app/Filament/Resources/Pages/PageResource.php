@@ -31,6 +31,9 @@ class PageResource extends Resource
             ->helperText('بلوک‌ها با کشیدن (drag) مرتب می‌شوند، قابل کپی/حذف‌اند و هر بلوک از تنظیمات انتهای خودش مخفی یا شخصی‌سازی می‌شود.')
             ->reorderable()->cloneable()->collapsible()
             ->blocks(BlockSchemas::blocks()),
+        Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی صفحه')->options(['inject'=>'تزریقی (به محتوای صفحه اضافه شود)','replace'=>'جایگزین کامل محتوای صفحه'])->default('inject')->required(),
+        Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این صفحه (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()
+            ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل محتوای صفحه همین کد می‌شود (هدر/فوتر می‌مانند). خالی یعنی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'),
         Forms\Components\Toggle::make('is_home')->label('این برگه صفحه اصلی باشد')
             ->helperText('اگر فعال شود، بلوک‌های این برگه در صفحه اصلی سایت نمایش داده می‌شوند.'),
         Forms\Components\Toggle::make('is_published')->label('منتشر شده')->default(false),

@@ -23,22 +23,30 @@ class Customizer extends Page implements HasForms
     public ?array $data = [];
     public string $importJson = '';
     public string $newThemeName = '';
+    /** v12: one section at a time (button list on top, ?section=header). */
+    public string $section = 'general';
+    public const SECTIONS = ['general'=>'عمومی','brand'=>'هویت برند','theme'=>'قالب و رنگ‌ها','header'=>'هدر','footer'=>'فوتر','commerce'=>'حالت فروش','library'=>'کتابخانه قالب'];
+    public function selectSection(string $section): void { if (array_key_exists($section, self::SECTIONS)) $this->section = $section; }
     public const KEYS = [
-        'site_name','site_tagline','site_logo','site_logo_dark','site_favicon','og_image',
+        'site_name','site_tagline','general_custom_code','brand_custom_code','theme_custom_code','commerce_custom_code','site_logo','site_logo_dark','site_favicon','og_image',
         'active_theme','color_palette','primary_color','secondary_color','accent_color','surface_color',
         'background_color','text_color','font_family','font_scale','radius_scale','spacing_scale','color_mode',
         'button_style','card_style','hero_layout','content_width','logo_height','custom_css',
         'header_layout','header_sticky','header_show_search','header_show_phone','header_show_cart',
-        'header_cta_text','header_cta_url','header_topbar_text',
-        'footer_layout','footer_columns','footer_show_newsletter','footer_show_social','footer_show_badges','copyright_text',
+        'header_cta_text','header_cta_url','header_topbar_text','header_custom_code',
+        'footer_layout','footer_columns','footer_show_newsletter','footer_show_social','footer_show_badges','copyright_text','footer_custom_code',
         'commerce_mode','products_label','quote_button_text',
     ];
     public static function canAccess(): bool { return Auth::user()?->isAdmin() === true; }
+    private function prefix(): string { $id=session('arman_current_site_id'); $site=$id?\App\Models\Site::find($id):null; if($site){\App\Support\CurrentSite::set($site); return $site->is_primary?'':"site:{$site->id}:";} return ''; }
+    private function getSetting(string $key): mixed { $prefix=$this->prefix(); $v=Setting::get($prefix.$key); if ($prefix !== '' && \App\Support\CustomCode::isCodeKey($key)) return $v ?? ''; return $v ?? Setting::get($key,''); }
     public function mount(): void
     {
         abort_unless(static::canAccess(), 403);
+        $q = (string) request()->query('section', '');
+        if (array_key_exists($q, self::SECTIONS)) $this->section = $q;
         $values = [];
-        foreach (self::KEYS as $key) $values[$key] = Setting::get($key, '');
+        foreach (self::KEYS as $key) $values[$key] = $this->getSetting($key);
         $this->form->fill($values);
     }
     public function form(Schema $schema): Schema
@@ -52,17 +60,28 @@ class Customizer extends Page implements HasForms
                 if (!in_array($key, self::KEYS, true)) continue;
                 $components[] = $this->field($key, $meta);
             }
-            if ($components) $sections[] = Section::make($groups[$group] ?? 'عمومی')->schema($components)->columns(2)->collapsible();
+            if ($components) $sections[] = Section::make($groups[$group] ?? 'عمومی')->visible(fn (): bool => $this->section === $group)->schema($components)->columns(2);
         }
         return $schema->components($sections)->statePath('data');
     }
     private function field(string $key, array $meta)
     {
         $field = match ($meta['type']) {
-            'textarea','code','json' => Forms\Components\Textarea::make($key)->rows($meta['type'] === 'textarea' ? 3 : 8)
+            'textarea','code','json' => Forms\Components\Textarea::make($key)
+                ->rows(\App\Support\CustomCode::isCodeKey($key) ? 14 : ($meta['type'] === 'textarea' ? 3 : 8))
+                ->columnSpan(\App\Support\CustomCode::isCodeKey($key) ? 'full' : 1)
+                ->placeholder(\App\Support\CustomCode::isCodeKey($key)
+                    ? '<header style="background:#111827;color:#fff;padding:16px"><img src="لینک-مستقیم-عکس-از-رسانه" alt="لوگو" style="height:48px"> نام شرکت</header>'
+                    : null)
                 ->helperText($key === 'footer_columns'
                     ? 'JSON آرایه ستون‌ها؛ هر ستون: title, type (text/menu/contact/social/newsletter/badges), text یا menu'
-                    : ($key === 'custom_css' ? 'CSS سفارشی قبل از نمایش پاک‌سازی می‌شود؛ @import و اسکریپت مجاز نیست.' : null)),
+                    : ($key === 'custom_css' ? 'CSS سفارشی قبل از نمایش پاک‌سازی می‌شود؛ @import و اسکریپت مجاز نیست.'
+                    : (\App\Support\CustomCode::isCodeKey($key)
+                        ? (in_array($key, ['header_custom_code','footer_custom_code'], true)
+                            ? 'اگر پر باشد، '.($key === 'header_custom_code' ? 'هدر' : 'فوتر').' پیش‌فرض کاملاً با همین کد HTML/CSS/JS جایگزین می‌شود؛ خالی یعنی پیش‌فرض.'
+                            : 'کد تزریقی این بخش: HTML/CSS/JS شما به سایت اضافه می‌شود و بلافاصله بعد از ذخیره اعمال می‌شود؛ خالی یعنی بدون کد اضافه.')
+                            .' برای عکس، لینک مستقیم را از بخش «رسانه» کپی و داخل src بگذارید. کد PHP اجرا نمی‌شود.'
+                        : null))),
             'media' => Forms\Components\Select::make($key)->searchable()->nullable()
                 ->options(fn () => Media::where('mime_type','like','image/%')->where('mime_type','!=','image/svg+xml')->pluck('filename','id')),
             'color' => Forms\Components\ColorPicker::make($key)->hex(),
@@ -166,7 +185,7 @@ class Customizer extends Page implements HasForms
     {
         abort_unless(static::canAccess(), 403);
         $values = [];
-        foreach (self::KEYS as $key) $values[$key] = Setting::get($key, '');
+        foreach (self::KEYS as $key) { if (\App\Support\CustomCode::isCodeKey($key)) continue; $values[$key] = $this->getSetting($key); }
         $payload = ['arman_theme_export' => 1, 'exported_at' => now()->toIso8601String(), 'settings' => $values];
         return response()->streamDownload(
             fn () => print(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)),
@@ -191,12 +210,12 @@ class Customizer extends Page implements HasForms
         }
         $applied = 0;
         foreach ($settings as $key => $value) {
-            if (!in_array($key, self::KEYS, true) || !is_scalar($value)) continue;
+            if (!in_array($key, self::KEYS, true) || !is_scalar($value) || \App\Support\CustomCode::isCodeKey($key)) continue;
             if ($key === 'active_theme' && !\App\Support\Theme::exists((string) $value)) continue;
             if ($key === 'custom_css' && strlen((string) $value) > 20000) continue;
             $group = 'theme';
             foreach (config('site_settings') as $g => $fields) if (array_key_exists($key, $fields)) { $group = $g; break; }
-            Setting::set($key, (string) $value, $group);
+            Setting::set($this->prefix().$key, (string) $value, $group);
             $applied++;
         }
         // fix-7 merge: keep the imported design as one of "my themes"
@@ -211,7 +230,7 @@ class Customizer extends Page implements HasForms
     public function preview()
     {
         abort_unless(static::canAccess(), 403);
-        session(['arman_preview_settings' => $this->form->getState()]);
+        session(['arman_preview_settings' => array_merge($this->data ?? [], $this->form->getState())]);
         return redirect()->to(url('/?arman_preview=1'));
     }
     public function save(): void
@@ -221,11 +240,11 @@ class Customizer extends Page implements HasForms
             Notification::make()->title('قالب انتخاب‌شده وجود ندارد')->danger()->send();
             return;
         }
-        foreach ($this->form->getState() as $key => $value) {
+        foreach (array_merge($this->data ?? [], $this->form->getState()) as $key => $value) {
             if (!in_array($key, self::KEYS, true)) continue;
             $group = 'theme';
             foreach (config('site_settings') as $g => $fields) if (array_key_exists($key, $fields)) { $group = $g; break; }
-            Setting::set($key, is_array($value) ? json_encode($value) : $value, $group);
+            Setting::set($this->prefix().$key, is_bool($value) ? ($value ? '1' : '0') : (is_array($value) ? json_encode($value) : $value), $group);
         }
         session()->forget('arman_preview_settings');
         \App\Support\ActivityLogger::log('customizer.saved', null, 'شخصی‌سازی قالب ذخیره شد');

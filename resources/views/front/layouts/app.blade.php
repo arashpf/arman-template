@@ -84,7 +84,9 @@
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','{{ $settings['gtm_id'] }}');</script>
     @endif
     {{-- Admin-only custom scripts: intentionally raw, see docs/security. --}}
-    {!! $settings['head_scripts'] ?? '' !!}
+    {!! \App\Support\CustomCode::render($settings['head_scripts'] ?? '') !!}
+    @if(filled(trim((string) ($settings['global_custom_css'] ?? ''))))<style>{!! \App\Support\CustomCode::render($settings['global_custom_css']) !!}</style>@endif
+    {!! \App\Support\CustomCode::render($settings['head_custom_code'] ?? '') !!}
     @if(\App\Support\Pwa::enabled())
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="{{ \App\Support\Pwa::manifest()['theme_color'] }}">
@@ -97,6 +99,10 @@
       data-commerce-booking="{{ $canBook ? '1' : '0' }}"
       class="{{ ($settings['color_mode'] ?? 'light') === 'auto' ? 'auto-dark' : '' }}">
     @include('front.partials.skip-link')
+    @if(filled(trim((string) ($settings['header_custom_code'] ?? ''))))
+        {{-- fix-23: admin custom header code replaces default header entirely; PHP tags stripped, never executed --}}
+        {!! \App\Support\CustomCode::render($settings['header_custom_code']) !!}
+    @else
     @if(!empty($settings['header_topbar_text']) || $headerLayout === 'industrial')
     <div class="bg-secondary text-white text-xs">
         <div class="container mx-auto px-4 py-2 flex flex-wrap gap-4 justify-between">
@@ -171,6 +177,7 @@
             @endif
         </div>
     </header>
+    @endif
     @if(\App\Support\Theme::previewing())
         <div class="bg-amber-100 text-amber-900 text-center text-sm py-2 px-4" role="status">
             حالت پیش‌نمایش قالب «{{ \App\Support\Theme::meta()['name'] ?? \App\Support\Theme::active() }}»؛ هنوز روی سایت اعمال نشده و بازدیدکننده‌ها آن را نمی‌بینند.
@@ -182,6 +189,14 @@
     @if(session('success'))<div class="container mx-auto px-4 mt-4"><p class="bg-green-50 border border-green-300 text-green-900 rounded-lg px-4 py-3 text-sm" role="status" aria-live="polite">{{ session('success') }}</p></div>@endif
     @if(session('error'))<div class="container mx-auto px-4 mt-4"><p class="bg-red-50 border border-red-300 text-red-900 rounded-lg px-4 py-3 text-sm" role="alert" aria-live="assertive">{{ session('error') }}</p></div>@endif
     <main id="main-content" tabindex="-1">@yield('content')</main>
+    {{-- v13: per-section inject custom codes (admin only, PHP stripped) --}}
+    @foreach(['general_custom_code','brand_custom_code','theme_custom_code','commerce_custom_code'] as $codeKey)
+        @if(filled(trim((string) ($settings[$codeKey] ?? '')))){!! \App\Support\CustomCode::render($settings[$codeKey]) !!}@endif
+    @endforeach
+    @if(filled(trim((string) ($settings['footer_custom_code'] ?? ''))))
+        {{-- fix-23: admin custom footer code replaces default footer entirely; PHP tags stripped, never executed --}}
+        {!! \App\Support\CustomCode::render($settings['footer_custom_code']) !!}
+    @else
     <footer class="bg-secondary text-gray-200 mt-16 py-10 text-sm">
         <div class="container mx-auto px-4 grid gap-8 {{ $footerLayout === 'simple' || $footerLayout === 'minimal' ? 'md:grid-cols-1 text-center' : 'md:grid-cols-'.min(4, max(1, count($footerColumns))) }}">
             @foreach($footerColumns as $column)
@@ -245,6 +260,7 @@
             @endif
         </div>
     </footer>
+    @endif
     @if($whatsappDigits)
         <a href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer" class="fixed bottom-5 start-5 btn-primary text-white px-4 py-3 rounded-full shadow-lg text-sm z-40" aria-label="گفتگو در واتساپ (در پنجره جدید باز می‌شود)">واتساپ</a>
     @endif
@@ -260,7 +276,9 @@
             localStorage.setItem('arman_cookie_consent','1');box.hidden=true;});})();
     </script>
     @endif
-    {!! $settings['footer_scripts'] ?? '' !!}
+    {!! \App\Support\CustomCode::render($settings['footer_scripts'] ?? '') !!}
+    @if(filled(trim((string) ($settings['global_custom_js'] ?? ''))))<script>{!! \App\Support\CustomCode::render($settings['global_custom_js']) !!}</script>@endif
+    {!! \App\Support\CustomCode::render($settings['body_end_custom_code'] ?? '') !!}
     @include('front.partials.search-suggest-script')
     @include('front.partials.a11y-scripts')
 </body>
