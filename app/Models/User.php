@@ -10,7 +10,7 @@ class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
-    protected $fillable = ['name','email','password','is_admin','role','phone','site_id','is_b2b'];
+    protected $fillable = ['name','username','email','password','is_admin','role','phone','site_id','is_b2b'];
     public const ROLES = ['admin'=>'مدیر','editor'=>'ویراستار محتوا','shop_manager'=>'مدیر فروشگاه','author'=>'نویسنده','customer'=>'مشتری','partner'=>'همکار / B2B'];
     protected $hidden = ['password','remember_token'];
     protected function casts(): array
@@ -18,7 +18,7 @@ class User extends Authenticatable implements FilamentUser
         return ['email_verified_at'=>'datetime','password'=>'hashed','is_admin'=>'boolean','is_b2b'=>'boolean','wallet_balance'=>'integer','loyalty_points_balance'=>'integer'];
     }
     /** Per-site roles in the site_user pivot (v5 multisite). */
-    public const SITE_ROLES = ['owner'=>'مالک سایت','admin'=>'مدیر سایت','editor'=>'ویراستار','shop_manager'=>'مدیر فروشگاه','author'=>'نویسنده'];
+    public const SITE_ROLES = ['owner'=>'مالک سایت','admin'=>'مدیر سایت','editor'=>'ویراستار','shop_manager'=>'مدیر فروشگاه','author'=>'نویسنده','client'=>'مشتری (پنل محدود)'];
 
     public function sites(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
@@ -65,9 +65,35 @@ class User extends Authenticatable implements FilamentUser
     }
     public function hasRole(string ...$roles): bool { return in_array($this->role(), $roles, true); }
     public function isAdmin(): bool { return $this->role() === 'admin'; }
+    /** v14: true when the user's only site access is the limited client role. */
+    public function isClientOnly(): bool
+    {
+        if ($this->isSuperAdmin() || $this->hasRole('admin', 'editor', 'shop_manager', 'author')) return false;
+        try {
+            return \Illuminate\Support\Facades\Schema::hasTable('site_user')
+                && $this->sites()->wherePivot('role', 'client')->exists()
+                && !$this->sites()->wherePivotIn('role', ['owner', 'admin', 'editor', 'shop_manager', 'author'])->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
-        // Customers never enter /admin; staff roles do (unchanged pre-v5 rule).
+        // v14: limited client panel (/customer) — client members, site
+        // owners/admins and staff may enter; it only exposes their site.
+        if ($panel->getId() === 'customer') {
+            // fix30: only this site's client account; builder admin/staff
+            // sessions must never enter the customer panel automatically.
+            if ($this->is_admin || $this->hasRole('admin', 'editor', 'shop_manager', 'author')) return false;
+            try {
+                return \Illuminate\Support\Facades\Schema::hasTable('site_user')
+                    && $this->sites()->wherePivot('role', 'client')->exists();
+            } catch (\Throwable) {
+                return false;
+            }
+        }
+        // Customers (incl. limited client role) never enter /admin.
         if ($this->hasRole('admin', 'editor', 'shop_manager', 'author')) return true;
         // v5: a member of any site with a managerial per-site role may enter
         // too. Guarded so pre-migration installs keep the old behaviour.

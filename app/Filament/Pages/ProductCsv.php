@@ -24,7 +24,7 @@ class ProductCsv extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-up-tray';
     protected static ?string $navigationLabel = 'ورود/خروجی محصول (CSV)';
     protected static ?string $title = 'ورود و خروجی محصول و موجودی';
-    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 28;
     protected string $view = 'filament.pages.product-csv';
 

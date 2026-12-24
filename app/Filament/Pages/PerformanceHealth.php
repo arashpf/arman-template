@@ -18,6 +18,8 @@ class PerformanceHealth extends Page
     protected static ?string $navigationLabel = 'سلامت عملکرد';
     protected static ?string $title = 'سلامت عملکرد و کش';
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 52;
     protected string $view = 'filament.pages.performance-health';
 

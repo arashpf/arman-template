@@ -2,6 +2,7 @@
 namespace App\Filament\Pages;
 use App\Models\Site;
 use App\Support\CurrentSite;
+use App\Support\LocalPreviewSite;
 use App\Support\ProjectHome as Projects;
 use Filament\Pages\Dashboard;
 use Illuminate\Support\Facades\Auth;
@@ -39,8 +40,12 @@ class ProjectHome extends Dashboard
             $site = Site::findOrFail($siteId);
             session(['arman_current_site_id' => $site->id]);
             CurrentSite::set($site);
+            // fix39: remember server-side so the phone LAN preview (no
+            // admin session) shows this same project.
+            LocalPreviewSite::remember($site);
         } else {
             session()->forget('arman_current_site_id');
+            LocalPreviewSite::remember(null);
         }
         return redirect(SiteSetup::getUrl());
     }

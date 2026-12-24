@@ -101,7 +101,7 @@
     @include('front.partials.skip-link')
     @if(filled(trim((string) ($settings['header_custom_code'] ?? ''))))
         {{-- fix-23: admin custom header code replaces default header entirely; PHP tags stripped, never executed --}}
-        {!! \App\Support\CustomCode::render($settings['header_custom_code']) !!}
+        {!! \App\Support\CustomCode::renderHeader($settings['header_custom_code']) !!}
     @else
     @if(!empty($settings['header_topbar_text']) || $headerLayout === 'industrial')
     <div class="bg-secondary text-white text-xs">

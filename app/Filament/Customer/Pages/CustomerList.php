@@ -1,0 +1,36 @@
+<?php
+namespace App\Filament\Customer\Pages;
+
+use App\Models\User;
+use Filament\Pages\Page;
+use Illuminate\Support\Facades\Schema;
+
+/** v14: customers of the customer's own site (read-only list). */
+class CustomerList extends Page
+{
+    use ClientSite;
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
+    protected static ?string $navigationLabel = 'مشتریان';
+    protected static ?string $title = 'مشتریان سایت شما';
+    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
+    protected static ?int $navigationSort = 30;
+    protected string $view = 'filament.customer.customers';
+
+    public function mount(): void { abort_unless(static::canAccess(), 403); $this->clientSite(); }
+
+    public function getCustomers(): array
+    {
+        $site = $this->clientSite();
+        try {
+            if (!Schema::hasTable('users')) return [];
+            $q = User::where('role', 'customer')->withCount('orders')->latest('id');
+            if ($site) $q->where(fn ($w) => $site->is_primary ? $w->where('site_id', $site->id)->orWhereNull('site_id') : $w->where('site_id', $site->id));
+            return $q->limit(100)->get()
+                ->map(fn (User $u) => ['name' => $u->name, 'email' => $u->email,
+                    'phone' => $u->phone ?? null, 'orders' => $u->orders_count,
+                    'created_at' => optional($u->created_at)->format('Y-m-d')])->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+}

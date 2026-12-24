@@ -16,6 +16,8 @@ class NotificationsHub extends Page
     protected static ?string $navigationLabel = 'اعلان یکپارچه';
     protected static ?string $title = 'اعلان یکپارچه (پیامک/ایمیل/پنل/Push)';
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 53;
     protected string $view = 'filament.pages.v8-notifications';
 

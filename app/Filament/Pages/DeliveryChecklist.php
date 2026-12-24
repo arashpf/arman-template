@@ -1,7 +1,13 @@
 <?php
 namespace App\Filament\Pages;
 
+use App\Models\Site;
+use App\Support\ClientAccount;
 use App\Support\ClientDelivery;
+use App\Support\CurrentSite;
+use App\Support\SiteExporter;
+use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
@@ -38,12 +44,116 @@ class DeliveryChecklist extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('setDomain')->label('ست‌کردن دامنه مشتری')->icon('heroicon-o-globe-alt')
+                ->form([Forms\Components\TextInput::make('domain')->label('دامنه کامل سایت مشتری')
+                    ->placeholder('mihansangshekan.com')->required()
+                    ->default(fn () => $this->currentSite()?->domain)
+                    ->helperText('اسلاگ‌ها و لینک‌های پیش‌فرض (localhost) خودکار با این دامنه ست می‌شوند؛ لینک عکس‌ها relative می‌ماند.')])
+                ->action(fn (array $data) => $this->setDomain($data['domain'])),
+            Action::make('exportZip')->label('خروجی زیپ سایت (تحویل مشتری)')->icon('heroicon-o-archive-box-arrow-down')
+                ->color('success')
+                ->form([Forms\Components\TextInput::make('domain')->label('دامنه کامل سایت مشتری')
+                    ->placeholder('mihansangshekan.com')->required()
+                    ->default(fn () => $this->currentSite()?->domain)
+                    ->helperText('زیپ مستقل همین سایت: کد پروژه + پنل مشتری + داده و مدیای همین سایت. سایت‌های دیگر و سکرت‌ها داخلش نیستند.')])
+                ->action(fn (array $data) => $this->exportZip($data['domain'])),
+            Action::make('clientAccount')->label('حساب پنل مشتری')->icon('heroicon-o-key')
+                ->color('warning')
+                ->form([
+                    Forms\Components\TextInput::make('name')->label('نام صاحب سایت')->maxLength(120)
+                        ->default(fn () => $this->currentSite() ? ClientAccount::forSite($this->currentSite())?->name : null),
+                    Forms\Components\TextInput::make('username')->label('نام کاربری پنل مشتری')->required()
+                        ->maxLength(60)->extraInputAttributes(['dir' => 'ltr', 'style' => 'text-align:left'])
+                        ->default(fn () => $this->currentSite() ? ClientAccount::forSite($this->currentSite())?->username : null)
+                        ->helperText('هر سایت ورود جدا دارد؛ مشتری با همین نام کاربری وارد /customer می‌شود.'),
+                    Forms\Components\TextInput::make('password')->label('رمز پنل مشتری')->password()->revealable()
+                        ->minLength(8)->maxLength(120)
+                        ->helperText('برای ساخت حساب لازم است؛ برای تغییر نام کاربری خالی بگذارید تا رمز فعلی بماند. رمز هش می‌شود و هیچ‌جا نمایش داده نمی‌شود.'),
+                ])
+                ->action(fn (array $data) => $this->setClientAccount($data)),
             Action::make('exportPackage')->label('خروجی بسته تحویل (JSON)')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(fn () => $this->exportPackage()),
             Action::make('previewSite')->label('پیش‌نمایش سایت')->icon('heroicon-o-eye')
                 ->action(fn () => redirect()->to(\App\Support\ThemeStudio::startPreview(\App\Support\Theme::active()))),
         ];
+    }
+
+    /** fix-33: delete one demo page/product right here (no edit link). */
+    public function deleteDemo(string $type, int $id): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $model = match ($type) {
+            'page' => \App\Models\Page::find($id),
+            'product' => \App\Models\Product::find($id),
+            default => null,
+        };
+        // Only ever delete records that are really demo/sample content.
+        $isDemo = $model && (str_contains(strtolower((string) $model->slug), 'demo')
+            || str_contains((string) $model->title, 'نمونه'));
+        if (!$isDemo) {
+            Notification::make()->title('این مورد محتوای نمونه نیست و حذف نشد')->danger()->send();
+            return;
+        }
+        $title = (string) $model->title;
+        $model->delete();
+        \App\Support\ActivityLogger::log('delivery.demo_deleted', null, 'محتوای نمونه حذف شد: '.$title);
+        Notification::make()->title('«'.$title.'» حذف شد')->success()->send();
+    }
+
+    public function currentSite(): ?Site
+    {
+        $id = session('arman_current_site_id');
+        return ($id ? Site::find($id) : null) ?? CurrentSite::get() ?? Site::primary();
+    }
+
+    public function setDomain(string $domain): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $site = $this->currentSite();
+        abort_unless($site, 404);
+        try {
+            $result = SiteExporter::applyDomain($site, $domain);
+        } catch (\Throwable $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+            return;
+        }
+        $body = $result['settings'].' تنظیم و '.$result['rows'].' رکورد به‌روز شد.';
+        if (!empty($result['warning'])) $body .= ' '.$result['warning'];
+        Notification::make()->title('دامنه '.$result['domain'].' ست شد')
+            ->body($body)->success()->send();
+    }
+
+    public function exportZip(string $domain)
+    {
+        abort_unless(static::canAccess(), 403);
+        $site = $this->currentSite();
+        abort_unless($site, 404);
+        try {
+            $path = SiteExporter::exportZip($site, $domain);
+        } catch (\Throwable $e) {
+            Notification::make()->title('خروجی زیپ ناموفق بود')->body($e->getMessage())->danger()->send();
+            return null;
+        }
+        \App\Support\ActivityLogger::log('delivery.zip_exported', null, 'زیپ سایت مشتری خروجی گرفته شد');
+        return response()->download($path, basename($path))->deleteFileAfterSend(true);
+    }
+
+    public function setClientAccount(array $data): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $site = $this->currentSite();
+        abort_unless($site, 404);
+        try {
+            $user = ClientAccount::setCredentials($site, (string) ($data['name'] ?? ''),
+                (string) $data['username'], $data['password'] ?? null);
+        } catch (\Throwable $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+            return;
+        }
+        Notification::make()->title('حساب پنل مشتری ست شد')
+            ->body('نام کاربری: '.$user->username.' — مشتری با همین نام کاربری و رمز تعیین‌شده وارد /customer می‌شود.')
+            ->success()->send();
     }
 
     public function exportPackage()

@@ -17,7 +17,7 @@ class ContentEntryResource extends Resource
     protected static ?string $modelLabel = 'رکورد محتوا';
     protected static ?string $slug = 'content-entries';
     protected static ?int $navigationSort = 26;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('custom_content'); }
 
     /**

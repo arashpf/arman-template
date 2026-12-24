@@ -14,7 +14,7 @@ class TeamMemberResource extends Resource
     protected static ?string $modelLabel = 'عضو تیم';
     protected static ?string $slug = 'teammembers';
     protected static ?int $navigationSort = 21;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('team'); }
     public static function getEloquentQuery(): Builder { return parent::getEloquentQuery()->where('type', 'team'); }
     public static function form(Schema $schema): Schema { return $schema->components([

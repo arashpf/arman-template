@@ -23,6 +23,8 @@ class GettingStarted extends Page
     protected static ?string $title = 'ساخت اولین سایت، گام‌به‌گام';
 
     protected static string|\UnitEnum|null $navigationGroup = 'نمای کلی پروژه';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
 
     protected static ?int $navigationSort = 0;
 

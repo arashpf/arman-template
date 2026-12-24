@@ -14,7 +14,7 @@ class FaqResource extends Resource
     protected static ?string $modelLabel = 'پرسش';
     protected static ?string $slug = 'faqs';
     protected static ?int $navigationSort = 22;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('faq'); }
     public static function getEloquentQuery(): Builder { return parent::getEloquentQuery()->where('type', 'faq'); }
     public static function form(Schema $schema): Schema { return $schema->components([

@@ -28,7 +28,7 @@ class Customizer extends Page implements HasForms
     public const SECTIONS = ['general'=>'عمومی','brand'=>'هویت برند','theme'=>'قالب و رنگ‌ها','header'=>'هدر','footer'=>'فوتر','commerce'=>'حالت فروش','library'=>'کتابخانه قالب'];
     public function selectSection(string $section): void { if (array_key_exists($section, self::SECTIONS)) $this->section = $section; }
     public const KEYS = [
-        'site_name','site_tagline','general_custom_code','brand_custom_code','theme_custom_code','commerce_custom_code','site_logo','site_logo_dark','site_favicon','og_image',
+        'site_name','site_tagline','general_custom_code','theme_custom_code','commerce_custom_code','site_logo',
         'active_theme','color_palette','primary_color','secondary_color','accent_color','surface_color',
         'background_color','text_color','font_family','font_scale','radius_scale','spacing_scale','color_mode',
         'button_style','card_style','hero_layout','content_width','logo_height','custom_css',
@@ -47,6 +47,8 @@ class Customizer extends Page implements HasForms
         if (array_key_exists($q, self::SECTIONS)) $this->section = $q;
         $values = [];
         foreach (self::KEYS as $key) $values[$key] = $this->getSetting($key);
+        // fix-33: one logo only — an old separate favicon becomes the logo.
+        if (empty($values['site_logo'])) $values['site_logo'] = $this->getSetting('site_favicon');
         $this->form->fill($values);
     }
     public function form(Schema $schema): Schema
@@ -246,6 +248,9 @@ class Customizer extends Page implements HasForms
             foreach (config('site_settings') as $g => $fields) if (array_key_exists($key, $fields)) { $group = $g; break; }
             Setting::set($this->prefix().$key, is_bool($value) ? ($value ? '1' : '0') : (is_array($value) ? json_encode($value) : $value), $group);
         }
+        // fix-33: favicon is always the logo; no separate upload.
+        $logoValue = $this->data['site_logo'] ?? null;
+        Setting::set($this->prefix().'site_favicon', $logoValue, 'brand');
         session()->forget('arman_preview_settings');
         \App\Support\ActivityLogger::log('customizer.saved', null, 'شخصی‌سازی قالب ذخیره شد');
         Notification::make()->title('شخصی‌سازی ذخیره شد')->success()->send();

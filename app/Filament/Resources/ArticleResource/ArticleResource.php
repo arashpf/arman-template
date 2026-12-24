@@ -16,7 +16,7 @@ class ArticleResource extends Resource
     protected static ?string $model = Article::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $navigationLabel = 'مقالات';
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'محتوا و سئو';
     protected static ?string $modelLabel = 'مقاله';
     protected static ?string $slug = 'articles';
     protected static ?int $navigationSort = 2;
@@ -37,8 +37,10 @@ class ArticleResource extends Resource
             Forms\Components\RichEditor::make('body')->label('متن مقاله')->required()->columnSpanFull(),
             Forms\Components\TextInput::make('meta_title')->label('عنوان سئو')->nullable()->maxLength(190),
             Forms\Components\Textarea::make('meta_description')->label('توضیحات متا')->rows(2)->maxLength(320),
-            Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این مقاله (تزریقی HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()
-                ->helperText('به انتهای صفحه همین مقاله اضافه می‌شود؛ خالی یعنی پیش‌فرض. PHP اجرا نمی‌شود.'),
+            Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی مقاله')
+                ->options(['inject'=>'تزریقی','replace'=>'جایگزین کامل صفحه مقاله'])->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
+            Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این مقاله (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
+                ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل صفحه مقاله همین کد می‌شود. خالی یعنی پیش‌فرض. PHP اجرا نمی‌شود.'),
             Forms\Components\Toggle::make('is_published')->label('منتشر شده')->default(false),
             Forms\Components\DateTimePicker::make('published_at')->label('تاریخ انتشار')->seconds(false)->nullable(),
         ])->columns(2)]);

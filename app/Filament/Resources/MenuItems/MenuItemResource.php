@@ -10,6 +10,8 @@ class MenuItemResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationLabel = 'آیتم‌های منو'; protected static ?string $modelLabel = 'آیتم منو';
     protected static string|\UnitEnum|null $navigationGroup = 'صفحه‌ها و منوها';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?string $slug = 'menu-items'; protected static ?int $navigationSort = 7;
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('menu_id')->label('منو')->required()->options(fn()=>Menu::pluck('name','id')),

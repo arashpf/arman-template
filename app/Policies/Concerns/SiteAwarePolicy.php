@@ -48,6 +48,8 @@ trait SiteAwarePolicy
                 'editor' => ['editor', 'author'],
                 'shop_manager' => ['shop_manager'],
                 'author' => ['author'],
+                // v14 limited client: shop + content of own site only.
+                'client' => ['shop_manager', 'editor', 'author'],
                 default => [],
             };
             if (array_intersect($roles, $effective)) return true;

@@ -14,7 +14,7 @@ class CertificateResource extends Resource
     protected static ?string $modelLabel = 'گواهی';
     protected static ?string $slug = 'certificates';
     protected static ?int $navigationSort = 23;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('certificates'); }
     public static function getEloquentQuery(): Builder { return parent::getEloquentQuery()->where('type', 'certificate'); }
     public static function form(Schema $schema): Schema { return $schema->components([

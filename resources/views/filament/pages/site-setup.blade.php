@@ -33,6 +33,9 @@
         </div>
         <div class="btns">
             <a class="btn" href="{{ $siteUrl }}" target="_blank" rel="noopener">👁 مشاهده سایت</a>
+            @if($mobilePreviewPath)
+            <button class="btn ghost" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+'{{ $mobilePreviewPath }}');this.textContent='✅ لینک موبایل کپی شد'">📱 پیش‌نمایش موبایل</button>
+            @endif
             <a class="btn ghost" href="{{ $customizerUrl }}">🎨 شخصی‌سازی ظاهر</a>
             <a class="btn ghost" href="{{ $projectsUrl }}">← همه پروژه‌ها</a>
         </div>

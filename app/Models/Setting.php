@@ -14,9 +14,10 @@ class Setting extends Model
      */
     public const SECRET_KEYS = [
         'zibal_merchant', 'commerce_offline_account_info', 'ai_api_key_encrypted',
-        'custom_css', 'head_scripts', 'footer_scripts', 'header_custom_code', 'footer_custom_code',
+        'custom_css', 'head_scripts', 'footer_scripts', 'header_custom_code', 'footer_custom_code', 'home_custom_code',
         'general_custom_code','brand_custom_code','theme_custom_code','commerce_custom_code',
         'global_custom_css','global_custom_js','head_custom_code','body_end_custom_code',
+        'products_list_custom_code','articles_list_custom_code','cart_custom_code','checkout_custom_code','contact_custom_code',
     ];
     public static function isSecretKey(string $key): bool
     {

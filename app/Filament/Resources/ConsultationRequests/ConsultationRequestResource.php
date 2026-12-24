@@ -14,6 +14,8 @@ class ConsultationRequestResource extends Resource
     protected static ?string $slug = 'consultation-requests';
     protected static ?int $navigationSort = 38;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('consultation'); }
     public static function getNavigationBadge(): ?string
     {

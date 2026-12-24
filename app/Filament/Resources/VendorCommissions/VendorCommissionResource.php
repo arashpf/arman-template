@@ -14,6 +14,8 @@ class VendorCommissionResource extends Resource
     protected static ?string $slug = 'vendor-commissions';
     protected static ?int $navigationSort = 61;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\Modules::enabled('marketplace'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('vendor.name')->label('فروشنده')->disabled(),

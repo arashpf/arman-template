@@ -2,6 +2,7 @@
 namespace App\Filament\Pages;
 
 use App\Support\ClientSiteWizard as Wizard;
+use App\Support\LocalPreviewSite;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -175,6 +176,7 @@ class ClientSiteWizard extends Page implements HasForms
             $this->preview = null;
             session(['arman_current_site_id' => $result['site']->id]);
             \App\Support\CurrentSite::set($result['site']);
+            LocalPreviewSite::remember($result['site']);
             $this->previewKey++;
             Notification::make()->success()
                 ->title($result['created'] ? 'سایت مشتری ساخته شد' : 'سایت مشتری به‌روز شد')

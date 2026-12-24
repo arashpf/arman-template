@@ -18,6 +18,8 @@ class AiDraftResource extends Resource
     protected static ?string $slug = 'ai-drafts';
     protected static ?int $navigationSort = 39;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool
     {
         // Visible when the assistant is on, or while drafts await review.

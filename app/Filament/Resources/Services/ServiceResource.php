@@ -14,7 +14,7 @@ class ServiceResource extends Resource
     protected static ?string $modelLabel = 'خدمت';
     protected static ?string $slug = 'services';
     protected static ?int $navigationSort = 24;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('portfolio'); }
     public static function getEloquentQuery(): Builder { return parent::getEloquentQuery()->where('type', 'service'); }
     public static function form(Schema $schema): Schema { return $schema->components([

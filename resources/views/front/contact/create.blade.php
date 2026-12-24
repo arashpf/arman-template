@@ -23,4 +23,5 @@
         <button class="btn-primary text-white px-6 py-3 rounded-lg">ارسال پیام</button>
     </form>
 </div></section>
+{!! \App\Support\CustomCode::render(\App\Models\Setting::get('contact_custom_code', '')) !!}
 @endsection

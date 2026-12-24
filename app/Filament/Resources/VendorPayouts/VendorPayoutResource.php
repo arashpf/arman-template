@@ -14,6 +14,8 @@ class VendorPayoutResource extends Resource
     protected static ?string $slug = 'vendor-payouts';
     protected static ?int $navigationSort = 62;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\Modules::enabled('marketplace'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('vendor_id')->label('فروشنده')->relationship('vendor','name')->searchable()->required(),

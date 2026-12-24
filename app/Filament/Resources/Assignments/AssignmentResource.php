@@ -14,6 +14,8 @@ class AssignmentResource extends Resource
     protected static ?string $slug = 'assignments';
     protected static ?int $navigationSort = 76;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\Modules::enabled('learning_paths'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('course_id')->label('دوره')->relationship('course','title')->searchable()->nullable(),

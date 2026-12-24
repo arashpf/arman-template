@@ -367,4 +367,5 @@
     sync();
 })();
 </script>
+{!! \App\Support\CustomCode::render(\App\Models\Setting::get('checkout_custom_code', '')) !!}
 @endsection

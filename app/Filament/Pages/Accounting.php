@@ -18,6 +18,8 @@ class Accounting extends Page
     protected static ?string $navigationLabel = 'حسابداری';
     protected static ?string $title = 'حسابداری دوطرفه';
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 63;
     protected string $view = 'filament.pages.v8-accounting';
 

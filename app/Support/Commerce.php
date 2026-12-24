@@ -32,6 +32,15 @@ class Commerce
     /** Payment method keys understood by PaymentMethodService. */
     public const PAYMENT_METHODS = ['zibal','offline','cod','deposit','installments'];
 
+    /** Payment method key => Persian label (shared by panels). */
+    public const PAYMENT_METHOD_LABELS = [
+        'zibal' => 'پرداخت آنلاین (زیبال)',
+        'offline' => 'کارت‌به‌کارت / واریز آفلاین با رسید',
+        'cod' => 'پرداخت در محل',
+        'deposit' => 'پرداخت بیعانه و تسویه مانده',
+        'installments' => 'پرداخت اقساطی',
+    ];
+
     /** Capability name => settings key. Aliases resolve to the same key. */
     private const CAPABILITY_KEYS = [
         'cart' => 'commerce_cart_enabled',

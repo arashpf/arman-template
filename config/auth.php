@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // fix30: separate session guard for the limited customer panel, so a
+        // builder-admin login on the web guard never opens /customer.
+        'customer' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*
@@ -63,7 +70,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'arman', // v15: login by username or email
             'model' => env('AUTH_MODEL', User::class),
         ],
 

@@ -72,4 +72,5 @@
     </div>
     <div class="mt-8">{{ $products->links() }}</div>
 </div></section>
+{!! \App\Support\CustomCode::render(\App\Models\Setting::get('products_list_custom_code', '')) !!}
 @endsection

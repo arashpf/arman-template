@@ -16,6 +16,8 @@ class Privacy extends Page
     protected static ?string $navigationLabel = 'حریم خصوصی';
     protected static ?string $title = 'حریم خصوصی و نگهداری داده';
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 55;
     protected string $view = 'filament.pages.v8-privacy';
 

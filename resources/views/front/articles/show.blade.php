@@ -15,6 +15,9 @@
 ) !!}
 @endsection
 @section('content')
+@if(filled(trim((string) ($article->custom_code ?? ''))) && ($article->custom_code_mode ?? 'inject') === 'replace')
+{!! \App\Support\CustomCode::render($article->custom_code) !!}
+@else
 <section class="py-16"><div class="container mx-auto px-4 max-w-3xl">
     <a href="{{ route('articles.index') }}" class="text-sm text-primary">→ بازگشت به مقالات</a>
     <h1 class="text-3xl font-bold mt-4 mb-2">{{ $article->title }}</h1>
@@ -26,5 +29,6 @@
     <div class="leading-8 space-y-4">{!! \App\Support\HtmlSanitizer::clean($article->body) !!}</div>
     @include('front.partials.comments', ['comments' => $article->comments, 'commentType' => 'article', 'commentSlug' => $article->slug])
 </div></section>
-@if(filled(trim((string) ($article->custom_code ?? '')))){!! \App\Support\CustomCode::render($article->custom_code) !!}@endif
+@endif
+@if(filled(trim((string) ($article->custom_code ?? ''))) && ($article->custom_code_mode ?? 'inject') !== 'replace'){!! \App\Support\CustomCode::render($article->custom_code) !!}@endif
 @endsection

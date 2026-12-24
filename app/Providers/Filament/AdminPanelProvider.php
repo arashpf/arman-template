@@ -37,6 +37,11 @@ class AdminPanelProvider extends PanelProvider
             PanelsRenderHook::BODY_END,
             fn (): View => view('filament.partials.keyboard-shortcuts'),
         );
+        // fix36: verified copy helper (media direct links).
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            fn (): View => view('filament.partials.copy-helper'),
+        );
 
         return $panel
             ->default()
@@ -50,24 +55,35 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Indigo,
                 'gray' => Color::Slate,
             ])
-            // v10: clear, ordered menu. Main flow first; end-user extras
-            // live collapsed under «پیشرفته» so the sidebar stays clean.
+            // v17: clean builder menu — only the site-building flow stays
+            // visible; secondary tools live collapsed under «پیشرفته» and
+            // niche module screens are hidden from navigation entirely
+            // (their routes still work, nothing was deleted).
             ->navigationGroups([
                 NavigationGroup::make()->label('نمای کلی پروژه'),
                 NavigationGroup::make()->label('قالب و ظاهر'),
                 NavigationGroup::make()->label('صفحه‌ها و منوها'),
                 NavigationGroup::make()->label('محصولات و سفارش‌ها'),
-                NavigationGroup::make()->label('محتوا'),
+                NavigationGroup::make()->label('محتوا و سئو'),
                 NavigationGroup::make()->label('تنظیمات'),
                 NavigationGroup::make()->label('تحویل و انتشار'),
                 NavigationGroup::make()->label('پیشرفته')->collapsed(),
             ])
             // v12: customizer sub-menu — each button opens only its section.
-            ->navigationItems(collect(\App\Filament\Pages\Customizer::SECTIONS)->map(fn ($label, $key) =>
-                NavigationItem::make('↳ '.$label)->group('قالب و ظاهر')->sort(3)
-                    ->url(fn (): string => \App\Filament\Pages\Customizer::getUrl().'?section='.$key)
-                    ->isActiveWhen(fn (): bool => request()->is('admin/customizer') && request()->query('section', 'general') === $key)
-            )->all())
+            // fix-43: «صفحه اصلی» also lives here and jumps straight to
+            // the home custom-code field in «کدهای سفارشی» (kept as-is).
+            ->navigationItems(array_merge(
+                collect(\App\Filament\Pages\Customizer::SECTIONS)->map(fn ($label, $key) =>
+                    NavigationItem::make('↳ '.$label)->group('قالب و ظاهر')->sort(3)
+                        ->url(fn (): string => \App\Filament\Pages\Customizer::getUrl().'?section='.$key)
+                        ->isActiveWhen(fn (): bool => request()->is('admin/customizer') && request()->query('section', 'general') === $key)
+                )->all(),
+                [
+                    NavigationItem::make('↳ صفحه اصلی')->group('قالب و ظاهر')->sort(3)
+                        ->url(fn (): string => \App\Filament\Pages\CustomCodes::getUrl().'?section=home#home-custom-code')
+                        ->isActiveWhen(fn (): bool => request()->is('admin/custom-codes') && request()->query('section') === 'home'),
+                ],
+            ))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

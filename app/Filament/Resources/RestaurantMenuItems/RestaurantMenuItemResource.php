@@ -14,6 +14,8 @@ class RestaurantMenuItemResource extends Resource
     protected static ?string $slug = 'restaurant-menu-items';
     protected static ?int $navigationSort = 32;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('restaurant'); }
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('title')->label('نام غذا / نوشیدنی')->required()->maxLength(190),

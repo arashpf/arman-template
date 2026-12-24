@@ -16,6 +16,8 @@ class TableOrderResource extends Resource
     protected static ?string $slug = 'table-orders';
     protected static ?int $navigationSort = 34;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     public static function canAccess(): bool { return \App\Support\GrowthModules::enabled('restaurant'); }
     public static function getNavigationBadge(): ?string
     {

@@ -15,6 +15,9 @@
 ) !!}
 @endsection
 @section('content')
+@if(filled(trim((string) ($product->custom_code ?? ''))) && ($product->custom_code_mode ?? 'inject') === 'replace')
+{!! \App\Support\CustomCode::render($product->custom_code) !!}
+@else
 @php
     $canBuy = method_exists($product, 'canBuy') ? $product->canBuy() : \App\Support\Commerce::canBuy();
     $canQuote = method_exists($product, 'canQuote')
@@ -311,5 +314,6 @@
     });
 })();
 </script>
-@if(filled(trim((string) ($product->custom_code ?? '')))){!! \App\Support\CustomCode::render($product->custom_code) !!}@endif
+@endif
+@if(filled(trim((string) ($product->custom_code ?? ''))) && ($product->custom_code_mode ?? 'inject') !== 'replace'){!! \App\Support\CustomCode::render($product->custom_code) !!}@endif
 @endsection

@@ -14,13 +14,9 @@ return [
         'enamad_link' => ['label'=>'لینک اینماد','type'=>'text','rules'=>['nullable','url','max:500']],
     ],
     'brand' => [
-        'site_logo' => ['label'=>'لوگوی روشن','type'=>'media'],
-        'site_logo_dark' => ['label'=>'لوگوی تیره (برای هدر/فوتر تیره)','type'=>'media'],
-        'site_favicon' => ['label'=>'فاوآیکون','type'=>'media'],
-        'og_image' => ['label'=>'تصویر اشتراک‌گذاری پیش‌فرض','type'=>'media'],
+        'site_logo' => ['label'=>'لوگوی سایت (فاوآیکون هم خودکار از همین لوگو ساخته می‌شود)','type'=>'media'],
         'brand_primary_color' => ['label'=>'رنگ اصلی برند','type'=>'color','rules'=>$color],
         'brand_secondary_color' => ['label'=>'رنگ فرعی برند','type'=>'color','rules'=>$color],
-        'brand_custom_code' => ['label'=>'کد سفارشی هویت برند (تزریقی HTML/CSS/JS)','type'=>'code','rules'=>['nullable','string','max:50000']],
     ],
     'contact' => [
         'phone' => ['label'=>'شماره تماس','type'=>'text','rules'=>['nullable','string','max:30']],
@@ -139,6 +135,7 @@ return [
         'meta_title' => ['label'=>'عنوان سئو','type'=>'text','rules'=>['nullable','string','max:190']],
         'meta_description' => ['label'=>'توضیحات متا','type'=>'textarea','rules'=>['nullable','string','max:320']],
         'analytics_id' => ['label'=>'شناسه Google Analytics','type'=>'text','rules'=>['nullable','regex:/^G-[A-Z0-9-]{4,30}$/']],
+        'search_console_id' => ['label'=>'کد تأیید Google Search Console','type'=>'text','rules'=>['nullable','string','max:190']],
         'gtm_id' => ['label'=>'شناسه Google Tag Manager','type'=>'text','rules'=>['nullable','regex:/^GTM-[A-Z0-9-]{4,30}$/']],
     ],
     'operations' => [

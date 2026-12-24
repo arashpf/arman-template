@@ -9,6 +9,8 @@ class SeoAnalyzer extends Page
     protected static ?string $navigationLabel = 'تحلیل سئو';
     protected static ?string $title = 'تحلیل سئو و دسترس‌پذیری محتوا';
     protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 40;
     protected string $view = 'filament.pages.seo-analyzer';
     public string $typeFilter = 'all';

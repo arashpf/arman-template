@@ -22,6 +22,7 @@ class CustomCodes extends Page implements HasForms
     protected string $view = 'filament.pages.custom-codes';
     public ?array $data = [];
     public const FIELDS = [
+        'home_custom_code' => 'کد صفحه اصلی (جایگزین کامل صفحه اصلی)',
         'header_custom_code' => 'کد هدر (جایگزین کامل هدر)',
         'footer_custom_code' => 'کد فوتر (جایگزین کامل فوتر)',
         'global_custom_css' => 'CSS سراسری',
@@ -32,6 +33,11 @@ class CustomCodes extends Page implements HasForms
         'brand_custom_code' => 'کد تزریقی هویت برند',
         'theme_custom_code' => 'کد تزریقی قالب و رنگ‌ها',
         'commerce_custom_code' => 'کد تزریقی حالت فروش',
+        'products_list_custom_code' => 'کد صفحه لیست محصولات (تزریقی)',
+        'articles_list_custom_code' => 'کد صفحه لیست مقالات/وبلاگ (تزریقی)',
+        'cart_custom_code' => 'کد صفحه سبد خرید (تزریقی)',
+        'checkout_custom_code' => 'کد صفحه تسویه/پرداخت (تزریقی)',
+        'contact_custom_code' => 'کد صفحه تماس (تزریقی)',
     ];
     public static function canAccess(): bool { return Auth::user()?->isAdmin() === true; }
     private function prefix(): string { $id=session('arman_current_site_id'); $site=$id?\App\Models\Site::find($id):null; if($site){\App\Support\CurrentSite::set($site); return $site->is_primary?'':"site:{$site->id}:";} return ''; }
@@ -46,9 +52,15 @@ class CustomCodes extends Page implements HasForms
     {
         $components = [];
         foreach (self::FIELDS as $key => $label) {
-            $components[] = Forms\Components\Textarea::make($key)->label($label)->rows(10)
-                ->maxLength(50000)->columnSpanFull()
-                ->helperText('خالی یعنی پیش‌فرض. بعد از ذخیره بلافاصله روی سایت فعلی اعمال می‌شود. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.');
+            $field = Forms\Components\Textarea::make($key)->label($label)
+                ->rows($key === 'home_custom_code' ? 16 : 10)
+                ->maxLength($key === 'home_custom_code' ? 100000 : 50000)->columnSpanFull()
+                ->helperText($key === 'home_custom_code'
+                    ? 'اگر پر باشد، فقط محتوای صفحه اصلی همین سایت با همین کد HTML/CSS/JS جایگزین می‌شود و هدر و فوتر سر جایشان می‌مانند؛ خالی یعنی صفحه اصلی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'
+                    : 'خالی یعنی پیش‌فرض. بعد از ذخیره بلافاصله روی سایت فعلی اعمال می‌شود. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.');
+            // fix-43: anchor target for the customizer «صفحه اصلی» shortcut.
+            if ($key === 'home_custom_code') $field->id('home-custom-code');
+            $components[] = $field;
         }
         return $schema->components([Section::make('همه کدهای سفارشی سایت فعلی')
             ->description('دسترسی سریع به همه کدها؛ کد هر برگه/محصول/مقاله در ویرایش همان مورد است.')

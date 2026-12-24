@@ -42,7 +42,7 @@ class Pwa
         $background = self::color(config('arman.pwa.background_color')) ?: '#ffffff';
 
         $icons = [];
-        foreach (['site_logo', 'site_favicon'] as $key) {
+        foreach (['site_logo'] as $key) {
             $media = self::media(self::setting($key));
             if ($media) {
                 $icons[] = [

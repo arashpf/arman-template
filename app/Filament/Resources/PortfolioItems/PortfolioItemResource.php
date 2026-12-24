@@ -14,7 +14,7 @@ class PortfolioItemResource extends Resource
     protected static ?string $modelLabel = 'نمونه‌کار';
     protected static ?string $slug = 'portfolioitems';
     protected static ?int $navigationSort = 20;
-    protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('portfolio'); }
     public static function getEloquentQuery(): Builder { return parent::getEloquentQuery()->where('type', 'portfolio'); }
     public static function form(Schema $schema): Schema { return $schema->components([

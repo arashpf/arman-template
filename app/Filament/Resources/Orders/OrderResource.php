@@ -1,6 +1,6 @@
 <?php
 namespace App\Filament\Resources\Orders;
-use App\Filament\Pages\CommerceSettings;
+use App\Support\Commerce;
 use App\Filament\Resources\Orders\Pages;
 use App\Models\Order;
 use App\Models\Setting;
@@ -116,7 +116,7 @@ class OrderResource extends Resource
         if (self::hasColumn('deposit_amount')) $totals[] = $money('deposit_amount', 'بیعانه (تومان)');
         if (self::hasColumn('payment_method')) {
             $totals[] = Forms\Components\Select::make('payment_method')->label('روش پرداخت')
-                ->options(CommerceSettings::PAYMENT_METHODS)->nullable();
+                ->options(Commerce::PAYMENT_METHOD_LABELS)->nullable();
         }
         $totals[] = Forms\Components\TextInput::make('coupon_code')->label('کد تخفیف')->disabled();
         $totals[] = Forms\Components\DateTimePicker::make('paid_at')->label('زمان پرداخت')->nullable();
@@ -198,7 +198,7 @@ class OrderResource extends Resource
         ];
         if (self::hasColumn('payment_method')) {
             $columns[] = Tables\Columns\TextColumn::make('payment_method')->label('پرداخت')
-                ->formatStateUsing(fn ($s) => CommerceSettings::PAYMENT_METHODS[$s] ?? $s ?? '—')->toggleable();
+                ->formatStateUsing(fn ($s) => Commerce::PAYMENT_METHOD_LABELS[$s] ?? $s ?? '—')->toggleable();
         }
         $columns[] = Tables\Columns\TextColumn::make('total')->label('مبلغ')
             ->formatStateUsing(fn ($s) => Persian::price($s))->sortable();
@@ -230,7 +230,7 @@ class OrderResource extends Resource
         ];
         if (self::hasColumn('payment_method')) {
             $filters[] = Tables\Filters\SelectFilter::make('payment_method')->label('روش پرداخت')
-                ->options(CommerceSettings::PAYMENT_METHODS);
+                ->options(Commerce::PAYMENT_METHOD_LABELS);
         }
         if (self::hasColumn('site_id')) {
             $filters[] = Tables\Filters\SelectFilter::make('site_id')->label('سایت')
@@ -323,7 +323,7 @@ class OrderResource extends Resource
                     $order->customer_name, $order->customer_phone, $order->customer_email,
                     $order->company ?? '', $order->city ?? '', $order->postal_code ?? '',
                     self::statusOptions()[$order->status] ?? $order->status,
-                    CommerceSettings::PAYMENT_METHODS[$order->payment_method ?? ''] ?? ($order->payment_method ?? ''),
+                    Commerce::PAYMENT_METHOD_LABELS[$order->payment_method ?? ''] ?? ($order->payment_method ?? ''),
                     $order->subtotal, $order->discount_total, $order->shipping_total,
                     $order->tax_total ?? 0, $order->total, $order->paid_amount ?? 0,
                     $order->deposit_amount ?? 0, $balance, $order->coupon_code ?? '',

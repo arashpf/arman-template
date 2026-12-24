@@ -29,7 +29,7 @@ class Product extends Model
         'title','slug','excerpt','description','cover_media_id','category_id',
         'meta_title','meta_description','price','is_published','sort_order','site_id',
         'sku','stock','manage_stock','sale_price','specs','catalog_media_id',
-        'quote_enabled','price_label','custom_code',
+        'quote_enabled','price_label','custom_code','custom_code_mode',
         // V4 commerce
         'product_type','purchase_mode','downloadable_media_id','downloadable_file_path',
         'duration_days','b2b_price','tier_prices','sale_starts_at','sale_ends_at',

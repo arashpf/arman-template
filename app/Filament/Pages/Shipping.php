@@ -17,7 +17,7 @@ class Shipping extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-truck';
     protected static ?string $navigationLabel = 'ارسال و انبار';
     protected static ?string $title = 'ارسال حرفه‌ای و انبارداری';
-    protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
+    protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     protected static ?int $navigationSort = 64;
     protected string $view = 'filament.pages.v8-shipping';
 

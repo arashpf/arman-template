@@ -19,6 +19,8 @@ class Experiments extends Page
     protected static ?string $navigationLabel = 'آزمایش و Feature Flag';
     protected static ?string $title = 'آزمایش A/B و فعال‌سازی تدریجی';
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
     protected static ?int $navigationSort = 54;
     protected string $view = 'filament.pages.v8-experiments';
 

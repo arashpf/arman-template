@@ -147,4 +147,5 @@
         </div>
     @endif
 </div></section>
+{!! \App\Support\CustomCode::render(\App\Models\Setting::get('cart_custom_code', '')) !!}
 @endsection

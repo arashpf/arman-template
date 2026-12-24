@@ -19,4 +19,5 @@
     </div>
     <nav class="mt-8" aria-label="صفحه‌بندی مقالات">{{ $articles->links() }}</nav>
 </div></section>
+{!! \App\Support\CustomCode::render(\App\Models\Setting::get('articles_list_custom_code', '')) !!}
 @endsection

@@ -53,6 +53,7 @@ class SiteSetup extends Page
             'domain' => $site?->domain ?: parse_url((string) config('app.url'), PHP_URL_HOST),
             'themeName' => config('themes.'.$theme.'.name', $theme),
             'siteUrl' => url('/'),
+            'mobilePreviewPath' => $site ? \App\Support\LocalPreviewSite::previewPath($site) : null,
             'customizerUrl' => Customizer::getUrl(),
             'projectsUrl' => ProjectHome::getUrl(),
             'cards' => [

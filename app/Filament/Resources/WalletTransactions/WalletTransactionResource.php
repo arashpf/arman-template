@@ -23,6 +23,8 @@ class WalletTransactionResource extends Resource
     protected static ?string $slug = 'wallet-transactions';
     protected static ?int $navigationSort = 25;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
+    /** v17: hidden from the builder menu to keep it clean; route still works. */
+    public static function shouldRegisterNavigation(): bool { return false; }
 
     public static function canAccess(): bool
     {
