@@ -214,6 +214,9 @@ class ModuleLoader
             Route::middleware('web')
                 ->name('module.'.$module->slug.'.')
                 ->group($realDir.'/'.$routes);
+            // Routes registered after boot (activation in a running
+            // process) need the name lookup rebuilt to be findable.
+            Route::getRoutes()->refreshNameLookups();
         }
         $provider = trim((string) ($manifest['provider'] ?? ''), '\\');
         if ($provider !== '') {

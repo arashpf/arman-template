@@ -5,7 +5,7 @@ use App\Models\Lead;
 use App\Models\LeadStage;
 use App\Models\User;
 use Filament\Actions; use Filament\Forms; use Filament\Resources\Resource;
-use Filament\Schemas\Components\Placeholder;
+use Filament\Forms\Components\Placeholder;
 use Filament\Schemas\Schema; use Filament\Tables; use Filament\Tables\Table;
 use Illuminate\Support\Facades\Route;
 class LeadResource extends Resource

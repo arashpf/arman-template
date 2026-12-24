@@ -22,7 +22,7 @@ class CustomForm extends Model
                 'label' => (string) ($field['label'] ?? $field['name']),
                 'type' => in_array($field['type'] ?? 'text', ['text','email','tel','number','textarea','select','checkbox'], true) ? $field['type'] : 'text',
                 'required' => !empty($field['required']),
-                'options' => array_values(array_filter(array_map('trim', explode(',', (string) ($field['options'] ?? ''))))),
+                'options' => array_values(array_filter(array_map('trim', preg_split('/[,\x{060C}\n]/u', (string) ($field['options'] ?? '')) ?: []))),
             ];
         }
         return $fields;

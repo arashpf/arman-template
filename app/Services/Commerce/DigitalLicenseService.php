@@ -70,31 +70,43 @@ class DigitalLicenseService
         if ($fingerprint === '' || mb_strlen($fingerprint) > 255) {
             throw new RuntimeException('شناسه دستگاه/دامنه معتبر نیست.');
         }
-        return DB::transaction(function () use ($plain, $fingerprint, $request): DigitalLicense {
-            $license = self::findByKey($plain);
-            if (!$license) {
-                SecurityEventService::record('license.activate_failed', 'warning', $request);
-                throw new RuntimeException('لایسنس معتبر نیست.');
+        // Security events are recorded after the transaction: recording
+        // inside it and then throwing would roll the event back too.
+        $failureEvent = null;
+        $failureContext = [];
+        try {
+            return DB::transaction(function () use ($plain, $fingerprint, &$failureEvent, &$failureContext): DigitalLicense {
+                $license = self::findByKey($plain);
+                if (!$license) {
+                    $failureEvent = 'license.activate_failed';
+                    throw new RuntimeException('لایسنس معتبر نیست.');
+                }
+                $locked = DigitalLicense::withoutGlobalScopes()->lockForUpdate()->findOrFail($license->id);
+                if (!$locked->isUsable()) throw new RuntimeException('لایسنس فعال نیست یا منقضی شده است.');
+                $deviceHash = hash('sha256', mb_strtolower($fingerprint));
+                $activations = (array) ($locked->activations ?? []);
+                foreach ($activations as $activation) {
+                    if (($activation['device'] ?? null) === $deviceHash) return $locked; // same device: free
+                }
+                if ((int) $locked->activations_count >= (int) $locked->max_activations) {
+                    $failureEvent = 'license.activation_limit';
+                    $failureContext = ['license_id' => $locked->id];
+                    throw new RuntimeException('سقف فعال‌سازی این لایسنس پر شده است.');
+                }
+                $activations[] = ['device' => $deviceHash, 'at' => now()->toIso8601String()];
+                $locked->update([
+                    'activations' => $activations,
+                    'activations_count' => count($activations),
+                ]);
+                Modules::hook('license.activated', $locked);
+                return $locked->refresh();
+            });
+        } catch (RuntimeException $e) {
+            if ($failureEvent !== null) {
+                SecurityEventService::record($failureEvent, 'warning', $request, $failureContext);
             }
-            $locked = DigitalLicense::withoutGlobalScopes()->lockForUpdate()->findOrFail($license->id);
-            if (!$locked->isUsable()) throw new RuntimeException('لایسنس فعال نیست یا منقضی شده است.');
-            $deviceHash = hash('sha256', mb_strtolower($fingerprint));
-            $activations = (array) ($locked->activations ?? []);
-            foreach ($activations as $activation) {
-                if (($activation['device'] ?? null) === $deviceHash) return $locked; // same device: free
-            }
-            if ((int) $locked->activations_count >= (int) $locked->max_activations) {
-                SecurityEventService::record('license.activation_limit', 'warning', $request, ['license_id' => $locked->id]);
-                throw new RuntimeException('سقف فعال‌سازی این لایسنس پر شده است.');
-            }
-            $activations[] = ['device' => $deviceHash, 'at' => now()->toIso8601String()];
-            $locked->update([
-                'activations' => $activations,
-                'activations_count' => count($activations),
-            ]);
-            Modules::hook('license.activated', $locked);
-            return $locked->refresh();
-        });
+            throw $e;
+        }
     }
 
     public static function revoke(DigitalLicense $license): DigitalLicense

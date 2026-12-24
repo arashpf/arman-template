@@ -1,6 +1,6 @@
 @extends(\App\Support\Theme::layout())
 @section('title', $article->meta_title ?: $article->title.' | '.($settings['site_name'] ?? ''))
-@section('meta_description', $article->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($article->excerpt ?? $article->body), 160))
+@section('meta_description', $article->meta_description ?: \Illuminate\Support\Str::limit(\App\Support\HtmlSanitizer::plainText($article->excerpt ?? $article->body), 160))
 @section('canonical', route('articles.show', $article->slug))
 @section('og_type', 'article')
 @if($article->cover)@section('og_image', $article->cover->url)@endif

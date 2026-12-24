@@ -20,6 +20,7 @@ class Theme
     /** @var array<string, ?CustomTheme> per-request cache */
     private static array $customCache = [];
     private static ?array $previewSettingsCache = null;
+    private static ?string $previewSettingsCacheKey = null;
     private static bool $resolvingPreview = false;
 
     /** Ready (built-in) theme keys from config, palettes excluded. */
@@ -94,7 +95,15 @@ class Theme
      */
     public static function previewSettings(): array
     {
-        if (self::$previewSettingsCache !== null) return self::$previewSettingsCache;
+        // The cache is keyed by everything the preview depends on, so a
+        // plain request earlier in the same process (tests, Octane)
+        // cannot poison a later admin preview request with [].
+        $cacheKey = self::previewCacheKey();
+        if (self::$previewSettingsCache !== null
+            && self::$previewSettingsCacheKey === $cacheKey) {
+            return self::$previewSettingsCache;
+        }
+        self::$previewSettingsCacheKey = $cacheKey;
         if (self::$resolvingPreview) return [];
         $key = self::previewKey();
         if ($key === null) {
@@ -117,6 +126,20 @@ class Theme
             self::$resolvingPreview = false;
         }
         return self::$previewSettingsCache = $settings;
+    }
+
+    private static function previewCacheKey(): string
+    {
+        try {
+            return implode('|', [
+                (string) (request()?->fullUrl() ?? ''),
+                (string) (auth()->id() ?? 'guest'),
+                (string) (session('arman_preview_theme') ?? ''),
+                md5(json_encode(session('arman_preview_settings', [])) ?: ''),
+            ]);
+        } catch (Throwable) {
+            return 'no-request';
+        }
     }
 
     public static function active(): string

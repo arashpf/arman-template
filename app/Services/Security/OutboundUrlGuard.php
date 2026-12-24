@@ -113,7 +113,10 @@ class OutboundUrlGuard
         }
 
         // Hostname: every DNS answer must be public.
-        $resolver = $options['resolver'] ?? null;
+        // A resolver may be injected via config for tests only (see
+        // Tests\TestCase); production config leaves it null = real DNS.
+        $resolver = $options['resolver']
+            ?? config('arman.security.outbound.resolver');
         $ips = is_callable($resolver) ? (array) $resolver($host) : self::resolve($host);
         $ips = array_values(array_unique(array_filter($ips, fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP))));
         if ($ips === []) {

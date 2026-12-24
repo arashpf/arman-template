@@ -399,7 +399,7 @@ class V4CommerceTest extends TestCase
         $product = $this->product(['price' => 100000]);
 
         $this->post('/cart/add/'.$product->slug);
-        $this->post('/cart/contact', ['email' => 'lead@example.com'])
+        $this->post('/cart/capture', ['email' => 'lead@example.com'])
             ->assertSessionHas('success');
         $this->assertDatabaseHas('abandoned_carts', [
             'email' => 'lead@example.com', 'recovered_at' => null,

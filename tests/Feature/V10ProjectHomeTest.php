@@ -13,12 +13,15 @@ class V10ProjectHomeTest extends TestCase
     use RefreshDatabase;
     public function test_project_home_lists_sites_as_cards(): void
     {
-        Site::create(['name' => 'سایت صنعتی آریا', 'domain' => 'aria.example.com', 'is_primary' => true, 'is_active' => true,
+        // The migrations seed a primary site, so count relative to it.
+        $before = count(Projects::projects());
+        Site::create(['name' => 'سایت صنعتی آریا', 'domain' => 'aria.example.com', 'is_primary' => false, 'is_active' => true,
             'settings' => ['site_profile' => 'industrial', 'active_theme' => 'industrial']]);
         $projects = Projects::projects();
-        $this->assertCount(1, $projects);
-        $this->assertSame('سایت صنعتی آریا', $projects[0]['name']);
-        $this->assertMatchesRegularExpression('/^#[0-9a-fA-F]{6}$/', $projects[0]['primary']);
+        $this->assertCount($before + 1, $projects);
+        $card = collect($projects)->firstWhere('name', 'سایت صنعتی آریا');
+        $this->assertNotNull($card);
+        $this->assertMatchesRegularExpression('/^#[0-9a-fA-F]{6}$/', $card['primary']);
     }
     public function test_project_home_falls_back_to_current_project(): void
     {

@@ -130,7 +130,7 @@
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'false');
         if (toggle && !panel.getAttribute('aria-label')) {
-            panel.setAttribute('aria-label', toggle.getAttribute('aria-label') || 'سبد خرید');
+            panel.setAttribute('aria-label', toggle.getAttribute('aria-label') || 'پنل کناری');
         }
         trap(panel, toggle);
     });

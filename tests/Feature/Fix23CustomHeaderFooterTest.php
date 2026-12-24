@@ -18,6 +18,14 @@ class Fix23CustomHeaderFooterTest extends TestCase
         $blade = file_get_contents(resource_path('views/front/layouts/app.blade.php'));
         $this->assertStringContainsString("settings['header_custom_code']", $blade);
         $this->assertStringContainsString("settings['footer_custom_code']", $blade);
-        $this->assertStringContainsString("str_ireplace(['<?php','<?=','<?']", $blade);
+        // v13 moved the PHP-tag stripping into CustomCode::render(); the
+        // layout must route header/footer code through it, and render()
+        // itself must strip every PHP open/close tag form.
+        // fix-41: header code goes through renderHeader(), which itself
+        // calls render() (PHP stripping) before filling the product strip.
+        $this->assertStringContainsString('CustomCode::renderHeader($settings[\'header_custom_code\'])', $blade);
+        $this->assertSame(' echo 1; ', \App\Support\CustomCode::renderHeader('<?php echo 1; ?>'));
+        $this->assertStringContainsString('CustomCode::render($settings[\'footer_custom_code\'])', $blade);
+        $this->assertSame(' echo 1; x 2 ', \App\Support\CustomCode::render('<?php echo 1; ?>x<?= 2 ?>'));
     }
 }

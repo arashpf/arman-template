@@ -106,8 +106,10 @@ class V8FrontTest extends TestCase
         $this->withHeader('X-Arman-Format', 'json')
             ->get('/properties/'.$property->slug)->assertOk()
             ->assertJsonPath('data.title', 'آپارتمان تست');
-        // English mirror.
-        $this->get('/en/properties')->assertOk()->assertSee('Properties')->assertSee('dir="ltr"', false);
+        // English mirror. (withHeader above persists for later requests
+        // in the same test, so reset it back to HTML first.)
+        $this->withHeader('X-Arman-Format', 'html')
+            ->get('/en/properties')->assertOk()->assertSee('Properties')->assertSee('dir="ltr"', false);
     }
 
     public function test_clinic_learning_and_industrial_pages(): void

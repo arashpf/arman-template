@@ -11,6 +11,9 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
     protected $fillable = ['name','username','email','password','is_admin','role','phone','site_id','is_b2b'];
+    // Mirrors the users.role DB default so $user->role is readable on a
+    // freshly created instance before it is refreshed from the database.
+    protected $attributes = ['role' => 'customer'];
     public const ROLES = ['admin'=>'مدیر','editor'=>'ویراستار محتوا','shop_manager'=>'مدیر فروشگاه','author'=>'نویسنده','customer'=>'مشتری','partner'=>'همکار / B2B'];
     protected $hidden = ['password','remember_token'];
     protected function casts(): array
@@ -61,7 +64,11 @@ class User extends Authenticatable implements FilamentUser
     {
         // is_admin stays authoritative for installs created before roles existed.
         if ($this->is_admin === true) return 'admin';
-        return $this->role ?: 'customer';
+        // Read the raw attribute: $this->role would make Eloquent treat
+        // role() as a relation when the column was not loaded (e.g. a
+        // freshly factory-created user), which throws instead of
+        // returning the stored role.
+        return ($this->getAttributes()['role'] ?? null) ?: 'customer';
     }
     public function hasRole(string ...$roles): bool { return in_array($this->role(), $roles, true); }
     public function isAdmin(): bool { return $this->role() === 'admin'; }
@@ -82,7 +89,10 @@ class User extends Authenticatable implements FilamentUser
     {
         // v14: limited client panel (/customer) — client members, site
         // owners/admins and staff may enter; it only exposes their site.
-        if ($panel->getId() === 'customer') {
+        // getId() throws on a panel registered without an id; treat such
+        // a panel as the builder admin panel instead of crashing.
+        try { $panelId = $panel->getId(); } catch (\Throwable) { $panelId = null; }
+        if ($panelId === 'customer') {
             // fix30: only this site's client account; builder admin/staff
             // sessions must never enter the customer panel automatically.
             if ($this->is_admin || $this->hasRole('admin', 'editor', 'shop_manager', 'author')) return false;
@@ -123,8 +133,10 @@ class User extends Authenticatable implements FilamentUser
     protected static function booted(): void
     {
         static::saving(function (User $user): void {
-            if (($user->role ?? null) === 'admin') $user->is_admin = true;
-            elseif ($user->isDirty('role') && $user->role !== 'admin' && $user->getOriginal('role') === 'admin') $user->is_admin = false;
+            // Raw attribute for the same reason as role() above.
+            $role = $user->getAttributes()['role'] ?? null;
+            if ($role === 'admin') $user->is_admin = true;
+            elseif ($user->isDirty('role') && $role !== 'admin' && $user->getOriginal('role') === 'admin') $user->is_admin = false;
         });
     }
 }

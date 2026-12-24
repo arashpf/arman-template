@@ -40,7 +40,9 @@ class V3ProfilesCustomizerTest extends TestCase
         $this->assertTrue(Page::where('slug', 'capabilities')->exists());
         $this->get('/')->assertOk()->assertDontSee('سبد خرید');
         $this->get('/cart')->assertNotFound();
-        $this->get('/account/login')->assertNotFound();
+        // Customer account is independent of the cart switch by design
+        // (orders/downloads), so login stays reachable on industrial.
+        $this->get('/account/login')->assertOk();
         $product = Product::where('slug', 'industrial-machine-demo')->firstOrFail();
         $this->get('/products/'.$product->slug)->assertOk()
             ->assertSee('درخواست استعلام')->assertDontSee('افزودن به سبد خرید');
@@ -158,6 +160,10 @@ class V3ProfilesCustomizerTest extends TestCase
             ->assertSessionHas('success');
         $this->assertSame(1, BookingRequest::count());
         Modules::setEnabled('booking', false);
+        // v4 capability switch: the profile saved commerce_booking_enabled
+        // explicitly, and an explicit capability wins over the module
+        // toggle, so closing booking means turning the capability off.
+        Setting::set('commerce_booking_enabled', '0', 'commerce');
         $this->get('/booking')->assertNotFound();
     }
     public function test_slug_can_repeat_on_another_site(): void
@@ -170,11 +176,23 @@ class V3ProfilesCustomizerTest extends TestCase
     }
     public function test_make_commands_create_skeletons(): void
     {
-        $this->artisan('make:arman-theme', ['key'=>'test-theme-v3'])->assertSuccessful();
-        $this->assertFileExists(resource_path('views/themes/test-theme-v3/theme.json'));
-        $this->artisan('make:arman-module', ['key'=>'test_module_v3'])->assertSuccessful();
-        $this->assertFileExists(app_path('Modules/TestModuleV3Module.php'));
-        $this->artisan('make:arman-block', ['key'=>'test_block_v3'])->assertSuccessful();
-        $this->assertFileExists(resource_path('views/front/partials/blocks/test_block_v3.blade.php'));
+        // Clean before and after: the skeletons are real files in the
+        // working tree, and leaving them made every second run fail.
+        $cleanup = function (): void {
+            \Illuminate\Support\Facades\File::deleteDirectory(resource_path('views/themes/test-theme-v3'));
+            \Illuminate\Support\Facades\File::delete(app_path('Modules/TestModuleV3Module.php'));
+            \Illuminate\Support\Facades\File::delete(resource_path('views/front/partials/blocks/test_block_v3.blade.php'));
+        };
+        $cleanup();
+        try {
+            $this->artisan('make:arman-theme', ['key'=>'test-theme-v3'])->assertSuccessful();
+            $this->assertFileExists(resource_path('views/themes/test-theme-v3/theme.json'));
+            $this->artisan('make:arman-module', ['key'=>'test_module_v3'])->assertSuccessful();
+            $this->assertFileExists(app_path('Modules/TestModuleV3Module.php'));
+            $this->artisan('make:arman-block', ['key'=>'test_block_v3'])->assertSuccessful();
+            $this->assertFileExists(resource_path('views/front/partials/blocks/test_block_v3.blade.php'));
+        } finally {
+            $cleanup();
+        }
     }
 }

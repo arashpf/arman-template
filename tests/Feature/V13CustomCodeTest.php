@@ -14,10 +14,16 @@ class V13CustomCodeTest extends TestCase
     }
     public function test_every_customizer_section_has_code_field(): void
     {
-        foreach (['general_custom_code','brand_custom_code','theme_custom_code','header_custom_code','footer_custom_code','commerce_custom_code'] as $key) {
+        foreach (['general_custom_code','theme_custom_code','header_custom_code','footer_custom_code','commerce_custom_code'] as $key) {
             $this->assertContains($key, Customizer::KEYS);
             $this->assertTrue(Setting::isSecretKey('site:2:'.$key));
         }
+        // fix-33 removed brand_custom_code from the customizer brand
+        // section (one logo only); the slot itself still exists in the
+        // central Custom Codes page and stays secret + rendered.
+        $this->assertNotContains('brand_custom_code', Customizer::KEYS);
+        $this->assertArrayHasKey('brand_custom_code', CustomCodes::FIELDS);
+        $this->assertTrue(Setting::isSecretKey('site:2:brand_custom_code'));
         foreach (['global_custom_css','global_custom_js','head_custom_code','body_end_custom_code'] as $key) {
             $this->assertArrayHasKey($key, CustomCodes::FIELDS);
             $this->assertArrayHasKey($key, config('site_settings.operations'));

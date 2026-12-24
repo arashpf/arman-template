@@ -492,7 +492,15 @@ MD;
         }
         $site = Schema::hasTable('sites') ? Site::primary() : null;
         if (isset($data['domain']) && $site) {
-            $site->forceFill(['domain' => self::normalizeDomain((string) $data['domain'])])->save();
+            $domain = self::normalizeDomain((string) $data['domain']);
+            // The imported site takes over its domain: clear it from any
+            // other site row first, or the unique index rejects the save
+            // (e.g. re-importing into a builder that still lists the site).
+            if ($domain) {
+                Site::where('domain', $domain)->whereKeyNot($site->getKey())
+                    ->update(['domain' => null]);
+            }
+            $site->forceFill(['domain' => $domain])->save();
         }
         // v15: recreate this site's client-panel account (hash from zip).
         if (is_array($data['client_account'] ?? null)) {

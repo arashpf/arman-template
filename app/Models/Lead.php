@@ -42,6 +42,10 @@ class Lead extends Model
         // Keep the coarse status in sync when the pipeline stage moves:
         // won/lost stages close the lead; same-named stages map 1:1.
         static::saving(function (Lead $lead): void {
+            // Only a stage move on an existing lead syncs the status;
+            // on creation an explicit status (backfill: won/qualified)
+            // must not be overwritten by the default stage.
+            if (!$lead->exists || $lead->isDirty('status')) return;
             if (!$lead->isDirty('stage_id') || !$lead->stage_id) return;
             try {
                 $stage = LeadStage::withoutGlobalScopes()->find($lead->stage_id);

@@ -205,7 +205,9 @@ class V6CommerceTest extends TestCase
         $order = $this->orderFromCart($product);
         $order->forceFill(['paid_at' => now(), 'paid_amount' => 12345])->saveQuietly();
         $result = PaymentReconciliationService::scan();
-        $this->assertGreaterThanOrEqual(2, $result['open']);
+        // paid_without_payment is the single critical issue; the amount
+        // mismatch for the same order is de-duplicated into it.
+        $this->assertGreaterThanOrEqual(1, $result['open']);
         $this->assertDatabaseHas('payment_reconciliation_issues', ['order_id' => $order->id, 'type' => 'paid_without_payment']);
         // Re-scan does not duplicate.
         $count = PaymentReconciliationIssue::count();

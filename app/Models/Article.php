@@ -11,6 +11,7 @@ class Article extends Model
 {
     use HasUniqueSlug, BelongsToSite, LogsActivity, HasTranslations;
     protected $fillable = ['title','slug','excerpt','body','cover_media_id','category_id','meta_title','meta_description','is_published','published_at','site_id','custom_code','custom_code_mode'];
+    protected $attributes = ['body' => ''];
     protected $casts = ['is_published'=>'boolean','published_at'=>'datetime','cover_media_id'=>'integer','category_id'=>'integer'];
     public function cover(): BelongsTo { return $this->belongsTo(Media::class, 'cover_media_id'); }
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
@@ -30,7 +31,7 @@ class Article extends Model
     public function seoDescription(): string
     {
         $text = $this->translated('meta_description') ?: $this->translated('excerpt')
-            ?: \Illuminate\Support\Str::limit(strip_tags((string) $this->translated('body')), 160);
+            ?: \Illuminate\Support\Str::limit(\App\Support\HtmlSanitizer::plainText((string) $this->translated('body')), 160);
         return trim((string) $text);
     }
     public function publicUrl(): ?string

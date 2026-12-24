@@ -64,8 +64,13 @@ class GuestPageCache
         // v6: never cache a page carrying a CSRF token (it belongs to one
         // session; serving it to another guest breaks forms and leaks the
         // token), a Set-Cookie header, or a private/no-store directive.
+        // Laravel/Symfony stamp every fresh response with the default
+        // "no-cache, private"; that default must not disable the cache.
+        // An explicit private/no-store directive still refuses sharing.
+        $explicitPrivate = str_contains($cacheControl, 'private')
+            && $cacheControl !== 'no-cache, private';
         $shareable = !str_contains($cacheControl, 'no-store')
-            && !str_contains($cacheControl, 'private')
+            && !$explicitPrivate
             && !$response->headers->has('Set-Cookie')
             && !str_contains($content, 'name="_token"')
             && !str_contains($content, 'csrf-token');

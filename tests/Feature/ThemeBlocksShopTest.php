@@ -93,6 +93,8 @@ class ThemeBlocksShopTest extends TestCase
     }
     public function test_checkout_without_merchant_creates_pending_order(): void
     {
+        // No seeded shipping method anymore (fix-14): the shop defines one.
+        ShippingMethod::create(['title'=>'پستی','cost'=>0,'is_active'=>true]);
         $product = Product::create(['title'=>'کالا','price'=>50000,'is_published'=>true]);
         $this->post('/cart/add/'.$product->slug);
         $this->post('/checkout', [

@@ -24,7 +24,15 @@ class ProfileApplier
     {
         $profile = self::profiles()[$key] ?? null;
         if (!$profile) throw new InvalidArgumentException("پروفایل «{$key}» وجود ندارد.");
+        // Console/installer runs have no resolved site; demo content then
+        // belongs to the primary site (HasUniqueSlug stamps that site_id
+        // on create), so the existence checks below must look there too.
+        // With a null $siteId they searched site_id IS NULL, missed the
+        // rows just created, and re-running a kit duplicated products.
         $siteId = CurrentSite::id();
+        if ($siteId === null) {
+            try { $siteId = \App\Models\Site::primary()?->id; } catch (\Throwable) { $siteId = null; }
+        }
         $summary = ['profile'=>$key,'pages'=>0,'menus'=>0,'products'=>0,'articles'=>0,'showcase'=>0];
 
         Setting::set('site_profile', $key, 'general');

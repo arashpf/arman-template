@@ -85,10 +85,10 @@ return new class extends Migration
                 $t->boolean('is_active')->default(true); $t->integer('sort_order')->default(0);
                 $t->timestamps();
             });
-            DB::table('shipping_methods')->insert([
-                'title' => 'ارسال پستی', 'cost' => 0, 'is_active' => true,
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
+            // No seeded shipping method (fix-14): an active free method
+            // was auto-selected at checkout and silently overrode the
+            // paid methods the admin added later. The admin creates the
+            // real methods in the panel; checkout asks for one first.
         }
         if (!Schema::hasTable('orders')) {
             Schema::create('orders', function (Blueprint $t) {

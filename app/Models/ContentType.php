@@ -21,7 +21,7 @@ class ContentType extends Model
     public static function optionsList(array $field): array
     {
         $options = $field['options'] ?? [];
-        if (is_string($options)) $options = explode(',', $options);
+        if (is_string($options)) $options = preg_split('/[,\x{060C}\n]/u', $options) ?: [];
         return array_values(array_filter(array_map(fn ($o) => trim((string) $o), (array) $options)));
     }
     /** Fields the front list may filter by (explicit flag, or select fields). */

@@ -26,6 +26,12 @@ class HtmlSanitizer
         foreach (iterator_to_array($root->childNodes) as $child) $out .= $doc->saveHTML($child);
         return $out;
     }
+    /** Plain text for meta descriptions/excerpts: script/style content is
+     *  dropped too (strip_tags alone would keep alert(1) as visible text). */
+    public static function plainText(?string $html): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', strip_tags(self::clean($html))) ?? '');
+    }
     private static function walk(DOMNode $node): void
     {
         foreach (iterator_to_array($node->childNodes ?? []) as $child) {

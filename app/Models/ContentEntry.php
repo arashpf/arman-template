@@ -24,7 +24,7 @@ class ContentEntry extends Model
     public function seoDescription(): string
     {
         $text = $this->translated('meta_description') ?: $this->translated('excerpt')
-            ?: \Illuminate\Support\Str::limit(strip_tags((string) $this->translated('body')), 160);
+            ?: \Illuminate\Support\Str::limit(\App\Support\HtmlSanitizer::plainText((string) $this->translated('body')), 160);
         return trim((string) $text);
     }
 }

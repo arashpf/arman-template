@@ -97,7 +97,10 @@ class WordPressImporter
         // Attachments (media) — registered, downloaded only when allowed.
         $mediaMap = []; // wp post_id => Media
         $urlMap = [];   // old url => new url
-        $items = iterator_to_array($channel->item ?? []);
+        // Not iterator_to_array(): SimpleXML keys every child "item",
+        // so it would keep only the last one and drop all posts/pages.
+        $items = [];
+        foreach ($channel->item ?? [] as $item) $items[] = $item;
         foreach ($items as $item) {
             $itemWp = $item->children('wp', true);
             if ((string) $itemWp->post_type !== 'attachment') continue;

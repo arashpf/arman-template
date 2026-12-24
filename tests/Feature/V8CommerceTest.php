@@ -69,6 +69,7 @@ class V8CommerceTest extends TestCase
     public function test_dynamic_price_applies_in_cart_and_order_snapshot(): void
     {
         $this->enable('shop', 'dynamic_pricing');
+        Setting::set('commerce_payment_methods', json_encode(['offline']), 'commerce');
         $product = Product::create(['title' => 'کالا', 'price' => 100000,
             'is_published' => true, 'cost_price' => 60000]);
         DynamicPriceRule::create(['name' => 'جشنواره', 'product_id' => $product->id,

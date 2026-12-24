@@ -142,7 +142,9 @@ class V9ThemeStudioTest extends TestCase
             ->get('/?arman_preview=1')->assertOk()
             ->assertSee('--primary:#abcdef', false)
             ->assertSee('حالت پیش‌نمایش قالب');
-        $this->assertSame('corporate', Setting::get('active_theme'));
+        // Stored value, not Setting::get(): during the preview request
+        // get() deliberately overlays the draft theme for rendering.
+        $this->assertSame('corporate', Setting::where('key', 'active_theme')->value('value'));
 
         auth()->logout();
         $this->withSession([

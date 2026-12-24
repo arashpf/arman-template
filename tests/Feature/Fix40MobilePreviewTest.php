@@ -24,7 +24,11 @@ class Fix40MobilePreviewTest extends TestCase
     public function test_preview_memory_has_no_environment_gate(): void
     {
         $source = file_get_contents(app_path('Support/LocalPreviewSite.php'));
-        $this->assertStringNotContainsString("environment('local')", $source);
+        // Strip comments first: the docblock legitimately mentions the old
+        // environment('local') gate that fix-40 removed from the code.
+        $code = preg_replace('#/\*.*?\*/#s', '', $source);
+        $code = preg_replace('#^\s*//.*$#m', '', $code);
+        $this->assertStringNotContainsString("environment('local')", $code);
         $this->assertStringContainsString('arman_local_preview_site_id', $source);
     }
 
