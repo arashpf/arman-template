@@ -9,6 +9,8 @@ use Filament\Schemas\Components\Section; use Filament\Schemas\Schema;
 use Filament\Tables; use Filament\Tables\Table;
 class PageResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محتوا', 'لیست صفحه‌ها', 1];
     protected static ?string $model = Page::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document';
     protected static ?string $navigationLabel = 'برگه‌ها'; protected static ?string $modelLabel = 'برگه';

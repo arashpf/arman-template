@@ -13,6 +13,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 class ArticleResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محتوا', 'وبلاگ', 3];
     protected static ?string $model = Article::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $navigationLabel = 'مقالات';
@@ -20,7 +22,7 @@ class ArticleResource extends Resource
     protected static ?string $modelLabel = 'مقاله';
     protected static ?string $slug = 'articles';
     protected static ?int $navigationSort = 2;
-    public static function canAccess(): bool { return \App\Support\Modules::enabled('blog'); }
+    public static function canAccess(): bool { return static::inCustomerPanel() ? \App\Support\ClientPermissions::currentClientCan('articles', 'view') : \App\Support\Modules::enabled('blog'); } // v19
     public static function form(Schema $schema): Schema
     {
         return $schema->components([Section::make()->columnSpanFull()->schema([

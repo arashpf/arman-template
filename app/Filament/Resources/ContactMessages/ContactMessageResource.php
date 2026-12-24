@@ -6,6 +6,8 @@ use Filament\Actions; use Filament\Forms; use Filament\Resources\Resource;
 use Filament\Schemas\Schema; use Filament\Tables; use Filament\Tables\Table;
 class ContactMessageResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['پشتیبانی', 'درخواست‌های پشتیبانی', 1];
     protected static ?string $model = ContactMessage::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope';
     protected static ?string $navigationLabel = 'پیام‌های تماس'; protected static ?string $modelLabel = 'پیام تماس';

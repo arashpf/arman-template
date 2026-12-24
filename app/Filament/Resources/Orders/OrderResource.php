@@ -21,6 +21,8 @@ use Throwable;
 
 class OrderResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['سفارش‌ها', 'سفارش‌های ثبت شده', 1];
     protected static ?string $model = Order::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'سفارش‌ها';
@@ -36,6 +38,7 @@ class OrderResource extends Resource
      */
     public static function canAccess(): bool
     {
+        if (static::inCustomerPanel()) return \App\Support\ClientPermissions::currentClientCan('orders', 'view'); // v19
         $user = Auth::user();
         if (!$user) return false;
         return method_exists($user, 'hasRole')

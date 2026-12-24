@@ -21,6 +21,8 @@ use Throwable;
  */
 class AbandonedCartResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['سفارش‌ها', 'سبد خریدهای رها شده', 2];
     protected static ?string $model = AbandonedCart::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
     protected static ?string $navigationLabel = 'سبدهای رهاشده';
@@ -29,10 +31,11 @@ class AbandonedCartResource extends Resource
     protected static ?int $navigationSort = 24;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     /** v17: hidden from the builder menu to keep it clean; route still works. */
-    public static function shouldRegisterNavigation(): bool { return false; }
+    public static function shouldRegisterNavigation(): bool { return static::inCustomerPanel(); } // v19: PDF menu in /customer only
 
     public static function canAccess(): bool
     {
+        if (static::inCustomerPanel()) return \App\Support\ClientPermissions::currentClientCan('orders', 'view'); // v19
         $user = Auth::user();
         if (!$user || !class_exists(AbandonedCart::class)) return false;
         try {

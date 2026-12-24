@@ -11,6 +11,8 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
 class MediaResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محتوا', 'رسانه‌ها', 9, false];
     protected static ?string $model = Media::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
     protected static ?string $navigationLabel = 'رسانه‌ها';

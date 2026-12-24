@@ -17,6 +17,8 @@ use Throwable;
 
 class ProductResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محصولات', 'لیست محصولات', 1];
     protected static ?string $model = Product::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
     protected static ?string $navigationLabel = 'محصولات';

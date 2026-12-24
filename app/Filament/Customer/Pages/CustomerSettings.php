@@ -2,6 +2,7 @@
 namespace App\Filament\Customer\Pages;
 
 use App\Models\Setting;
+use App\Support\ClientPermissions;
 use Filament\Actions\Action;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -19,8 +20,8 @@ class CustomerSettings extends Page implements HasForms
 {
     use ClientSite, InteractsWithForms;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
-    protected static ?string $navigationLabel = 'تنظیمات فروشگاه';
-    protected static ?string $title = 'تنظیمات فروشگاه شما';
+    protected static ?string $navigationLabel = 'تنظیمات';
+    protected static ?string $title = 'تنظیمات عمومی';
     protected static string|\UnitEnum|null $navigationGroup = 'تنظیمات';
     protected static ?int $navigationSort = 1;
     protected string $view = 'filament.customer.settings';
@@ -29,10 +30,22 @@ class CustomerSettings extends Page implements HasForms
     public const FIELDS = [
         'site_name' => 'نام فروشگاه/سایت',
         'site_tagline' => 'شعار سایت',
+        'site_description' => 'توضیحات سایت/فروشگاه',
         'phone' => 'تلفن تماس',
         'email' => 'ایمیل تماس',
         'address' => 'آدرس',
     ];
+
+    /** v18: shown only when the builder granted the settings permission. */
+    public static function canAccess(): bool
+    {
+        return ClientPermissions::currentClientCan('settings', 'view');
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return static::canAccess();
+    }
 
     public function mount(): void
     {
@@ -58,12 +71,13 @@ class CustomerSettings extends Page implements HasForms
 
     protected function getHeaderActions(): array
     {
+        if (!ClientPermissions::currentClientCan('settings', 'edit')) return [];
         return [Action::make('save')->label('ذخیره')->icon('heroicon-o-check')->action(fn () => $this->save())];
     }
 
     public function save(): void
     {
-        abort_unless(static::canAccess(), 403);
+        abort_unless(ClientPermissions::currentClientCan('settings', 'edit'), 403);
         foreach (array_merge($this->data ?? [], $this->form->getState()) as $key => $value) {
             if (!array_key_exists($key, self::FIELDS)) continue;
             Setting::set($this->sitePrefix().$key, (string) $value, 'general');

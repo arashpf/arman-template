@@ -185,12 +185,67 @@ class ClientDelivery
             null);
         if ($demoItems !== []) $items[array_key_last($items)]['links'] = $demoItems;
 
+        // v18: customer editability. Custom code that hardcodes a phone,
+        // email or product cards will NOT follow customer-panel edits;
+        // warn until the builder uses {{placeholders}} / [[blocks]].
+        $hardcoded = self::hardcodedContentWarnings();
+        $add('محتوای قابل ویرایش مشتری', $hardcoded === [] ? 'pass' : 'warn',
+            $hardcoded === []
+                ? 'داخل کد سفارشی مقدار ثابت مشتری (تلفن/ایمیل/کارت محصول) پیدا نشد؛ تغییرات پنل مشتری روی سایت اعمال می‌شود.'
+                : 'این‌ها داخل کد سفارشی ثابت شده‌اند و با تغییر پنل مشتری عوض نمی‌شوند: '
+                    .implode('، ', $hardcoded)
+                    .'. به‌جایشان از {{site.phone}}، {{site.email}}، {{hero.title}} و [[products]] استفاده کنید.',
+            url('/admin/custom-codes'));
+
+        $site = self::currentSite();
+        $permsSet = ClientPermissions::isConfigured($site);
+        $add('دسترسی‌های پنل مشتری', $permsSet ? 'pass' : 'warn',
+            $permsSet
+                ? 'دسترسی‌های مشتری این سایت تعیین شده و داخل زیپ تحویل می‌رود.'
+                : 'هنوز دسترسی خاصی برای مشتری این سایت تعیین نشده؛ دسترسی پیش‌فرض (مدیریت محتوا و فروشگاه، بدون حذف) اعمال می‌شود.',
+            url('/admin/customer-access'));
+
+        $add('تست پنل مشتری قبل از تحویل', 'warn',
+            'با حساب مشتری وارد /customer شوید: یک محصول و شماره تماس و عنوان صفحه اصلی را عوض کنید، '
+            .'روی سایت ببینید تغییر کرده، و مطمئن شوید بخش‌های بدون دسترسی در منو نیستند و لینک مستقیمشان هم بسته است.',
+            url('/customer'));
+
         $points = 0.0;
         foreach ($items as $item) {
             $points += $item['status'] === 'pass' ? 1 : ($item['status'] === 'warn' ? 0.5 : 0);
         }
         $score = $items === [] ? 0 : (int) round($points / count($items) * 100);
         return ['score' => $score, 'items' => $items];
+    }
+
+    /**
+     * v18: customer-editable values hardcoded inside custom code.
+     * Returns Persian descriptions of what was found; empty = the code
+     * follows the customer panel (placeholders/blocks or no such values).
+     */
+    public static function hardcodedContentWarnings(): array
+    {
+        $warnings = [];
+        $codes = '';
+        foreach (['header_custom_code', 'footer_custom_code', 'home_custom_code'] as $key) {
+            $codes .= "\n".(string) self::setting($key);
+        }
+        if (trim($codes) === '') return [];
+        // Iranian mobile / landline written literally, without {{site.phone}}.
+        if (preg_match('/(?<!\d)(?:\+?98|0)9\d{9}(?!\d)/', $codes)
+            && !str_contains($codes, '{{site.phone}}')) {
+            $warnings[] = 'شماره تماس ثابت داخل کد';
+        }
+        if (preg_match('/[\w.+-]+@[\w-]+\.[\w.]+/', $codes)
+            && !str_contains($codes, '{{site.email}}')) {
+            $warnings[] = 'ایمیل ثابت داخل کد';
+        }
+        // Hand-written product-card links instead of [[products]].
+        if (preg_match_all('#href=["\']/products/[^"\']+["\']#', $codes) >= 2
+            && !str_contains($codes, '[[products')) {
+            $warnings[] = 'کارت‌های محصول دستی داخل کد';
+        }
+        return $warnings;
     }
 
     /** True when a settings key is secret and must be stripped. */

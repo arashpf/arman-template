@@ -36,11 +36,48 @@ trait SiteAwarePolicy
     /**
      * @param string[] $roles global roles that may perform the action
      */
+    /** v18: policy class => customer-permission module. */
+    private const CLIENT_MODULES = [
+        'ProductPolicy' => 'products',
+        'CategoryPolicy' => 'categories',
+        'ArticlePolicy' => 'articles',
+        'PagePolicy' => 'pages',
+        'MediaPolicy' => 'media',
+        'OrderPolicy' => 'orders',
+        'CouponPolicy' => 'coupons',
+        'AbandonedCartPolicy' => 'orders',
+        'CommentPolicy' => 'reviews',
+        'ContactMessagePolicy' => 'support',
+        'WalletTransactionPolicy' => 'finance',
+        'UserSubscriptionPolicy' => 'finance',
+    ];
+
     protected function siteAllows(User $user, array $roles, ?Model $model = null, bool $strictAdmin = false): bool
     {
         if ($user->isSuperAdmin()) return true;
 
         $siteId = $this->policySiteId($model);
+
+        // v18: per-site customer permission matrix. For a client-role
+        // user on a mapped module the matrix is authoritative (it can
+        // both restrict below the old fixed access and grant delete);
+        // for everyone else it returns null and the rules below decide.
+        // This is the server-side gate behind menu visibility, so a
+        // direct URL or action is denied exactly like the hidden menu.
+        if (!$strictAdmin) {
+            $module = self::CLIENT_MODULES[class_basename(static::class)] ?? null;
+            if ($module !== null) {
+                $action = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['function'] ?? 'view';
+                $client = \App\Support\ClientPermissions::clientAllows($user, $module, $action, $siteId);
+                if ($client !== null) {
+                    // v19: wallet/subscription records are view-only for the
+                    // customer even at higher matrix levels (no balance edits).
+                    if (in_array(class_basename(static::class), ['WalletTransactionPolicy', 'UserSubscriptionPolicy'], true)
+                        && !in_array($action, ['view', 'viewAny'], true)) return false;
+                    return $client;
+                }
+            }
+        }
 
         if (!$strictAdmin && $siteId !== null) {
             $effective = match ($user->siteRole($siteId)) {

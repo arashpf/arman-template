@@ -7,6 +7,8 @@ use Filament\Schemas\Schema; use Filament\Tables; use Filament\Tables\Table;
 /** Arman v7 panel resource (module-gated: subscriptions). */
 class UserSubscriptionResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['مالی', 'اشتراک‌ها', 1];
     protected static ?string $model = UserSubscription::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
     protected static ?string $navigationLabel = 'اشتراک کاربران';
@@ -15,8 +17,8 @@ class UserSubscriptionResource extends Resource
     protected static ?int $navigationSort = 64;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';
     /** v17: hidden from the builder menu to keep it clean; route still works. */
-    public static function shouldRegisterNavigation(): bool { return false; }
-    public static function canAccess(): bool { return \App\Support\Modules::enabled('subscriptions'); }
+    public static function shouldRegisterNavigation(): bool { return static::inCustomerPanel(); } // v19: PDF menu in /customer only
+    public static function canAccess(): bool { return static::inCustomerPanel() ? \App\Support\ClientPermissions::currentClientCan('finance', 'view') : \App\Support\Modules::enabled('subscriptions'); } // v19
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\Select::make('user_id')->label('کاربر')->relationship('user','name')->searchable()->required(),
         Forms\Components\Select::make('plan_id')->label('پلن')->relationship('plan','name')->searchable()->required(),

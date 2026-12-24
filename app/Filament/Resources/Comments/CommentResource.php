@@ -6,12 +6,14 @@ use Filament\Actions; use Filament\Forms; use Filament\Resources\Resource;
 use Filament\Schemas\Schema; use Filament\Tables; use Filament\Tables\Table;
 class CommentResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محصولات', 'نظرهای محصولات', 5];
     protected static ?string $model = Comment::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'نظرات'; protected static ?string $modelLabel = 'نظرات';
     protected static ?string $slug = 'comments'; protected static ?int $navigationSort = 33;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
-    public static function canAccess(): bool { return \App\Support\Modules::enabled('comments'); }
+    public static function canAccess(): bool { return static::inCustomerPanel() ? \App\Support\ClientPermissions::currentClientCan('reviews', 'view') : \App\Support\Modules::enabled('comments'); } // v19
     public static function form(Schema $schema): Schema { return $schema->components([
         Forms\Components\TextInput::make('name')->label('نام')->required()->maxLength(120),
         Forms\Components\TextInput::make('email')->label('ایمیل')->email()->maxLength(190),

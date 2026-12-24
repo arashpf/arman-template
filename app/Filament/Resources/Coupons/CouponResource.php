@@ -16,6 +16,8 @@ use Throwable;
 
 class CouponResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['افزایش فروش', 'کدهای تخفیف', 1];
     protected static ?string $model = Coupon::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-ticket';
     protected static ?string $navigationLabel = 'کدهای تخفیف';
@@ -27,6 +29,7 @@ class CouponResource extends Resource
     /** Admin/shop manager only; stays reachable if the cart is switched off. */
     public static function canAccess(): bool
     {
+        if (static::inCustomerPanel()) return \App\Support\ClientPermissions::currentClientCan('coupons', 'view'); // v19
         $user = Auth::user();
         if (!$user) return false;
         return method_exists($user, 'hasRole')

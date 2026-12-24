@@ -6,6 +6,8 @@ use Filament\Actions; use Filament\Forms; use Filament\Resources\Resource;
 use Filament\Schemas\Schema; use Filament\Tables; use Filament\Tables\Table;
 class CategoryResource extends Resource
 {
+    use \App\Filament\Concerns\CustomerPanelResource; // v19 PDF menu
+    protected static array $customerNav = ['محصولات', 'دسته‌های کالا', 3];
     protected static ?string $model = Category::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
     protected static ?string $navigationLabel = 'دسته‌بندی‌ها'; protected static ?string $modelLabel = 'دسته‌بندی';
