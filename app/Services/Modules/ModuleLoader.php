@@ -160,17 +160,59 @@ class ModuleLoader
         return $problems;
     }
 
-    /** Deterministic tree hash (relative path + file sha256), sorted. */
+    /**
+     * Deterministic tree hash (relative path + file sha256), sorted.
+     *
+     * fix48 (Windows): paths built with '/' under a storage_path() that
+     * uses '\' produced mixed-separator pathnames, and a transiently
+     * locked/unreadable file (antivirus scan right after extraction)
+     * made hash_file() raise a warning that Laravel converted to an
+     * ErrorException, crashing quarantine install. Now separators are
+     * normalized to the OS form, hashing retries briefly and falls
+     * back to reading the bytes, and a file that still cannot be read
+     * returns null instead of crashing. Null is fail-closed at every
+     * caller that matters: activate() refuses a null checksum, and
+     * load() refuses an active module with no recorded checksum or a
+     * null/mismatching recomputation. A quarantined package may carry
+     * a null checksum; it can never activate until one computes.
+     */
     public static function treeChecksum(string $dir): ?string
     {
+        $dir = self::normalizePath($dir);
         if (!is_dir($dir)) return null;
         $files = [];
         foreach (File::allFiles($dir) as $file) {
             $relative = str_replace('\\', '/', $file->getRelativePathname());
-            $files[$relative] = hash_file('sha256', $file->getPathname());
+            $hash = self::hashFile(self::normalizePath($file->getPathname()));
+            if ($hash === null) return null;
+            $files[$relative] = $hash;
         }
         ksort($files);
         return hash('sha256', json_encode($files, JSON_UNESCAPED_SLASHES));
+    }
+
+    /** OS-native separators, no trailing slash (except a root). */
+    private static function normalizePath(string $path): string
+    {
+        $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
+        $trimmed = rtrim($path, DIRECTORY_SEPARATOR);
+        return $trimmed === '' ? $path : $trimmed;
+    }
+
+    /** sha256 of one file, tolerant of transient Windows locks. */
+    private static function hashFile(string $path): ?string
+    {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            clearstatcache(true, $path);
+            if (is_file($path) && is_readable($path)) {
+                $hash = @hash_file('sha256', $path);
+                if (is_string($hash) && $hash !== '') return $hash;
+                $bytes = @file_get_contents($path);
+                if (is_string($bytes)) return hash('sha256', $bytes);
+            }
+            if ($attempt < 2) usleep(50_000); // let AV/indexer release the file
+        }
+        return null;
     }
 
     private static function load(Application $app, InstalledModule $module, bool $deferProvider = false): void
@@ -188,7 +230,12 @@ class ModuleLoader
         $problems = self::validatePackage($module, $realDir);
         if ($problems !== []) throw new \RuntimeException(implode(' ', $problems));
 
-        if (config('arman.modules.verify_checksum', true) && filled($module->checksum)) {
+        if (config('arman.modules.verify_checksum', true)) {
+            // Fail closed: an active module without a recorded checksum
+            // (activation always records one) must not skip verification.
+            if (!filled($module->checksum)) {
+                throw new \RuntimeException('checksum ماژول ثبت نشده است؛ بارگذاری متوقف شد. ماژول را غیرفعال و دوباره فعال کنید.');
+            }
             $actual = self::treeChecksum($realDir);
             if ($actual === null || !hash_equals((string) $module->checksum, $actual)) {
                 throw new \RuntimeException('فایل‌های ماژول بعد از فعال‌سازی تغییر کرده‌اند (checksum ناهم‌خوان)؛ بارگذاری متوقف شد.');

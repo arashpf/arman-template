@@ -524,12 +524,18 @@ class ModulePackageInstaller
         foreach ($entries as $entry) {
             $relative = $prefix !== '' ? substr($entry['name'], strlen($prefix)) : $entry['name'];
             $this->assertSafeEntryName($relative);
-            $target = $dest.'/'.$relative;
+            // fix48: native separators on Windows (dest comes from
+            // storage_path() with '\', entry names use '/').
+            $target = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $dest.'/'.$relative);
             $this->assertInside($target, $dest);
             File::ensureDirectoryExists(dirname($target));
             $stream = $zip->getStream($entry['name']);
             if ($stream === false) throw new RuntimeException('خواندن فایل از بسته ناموفق بود: '.$entry['name']);
-            $out = fopen($target, 'wb');
+            $out = @fopen($target, 'wb');
+            if ($out === false) {
+                fclose($stream);
+                throw new RuntimeException('نوشتن فایل ماژول ناموفق بود: '.$relative);
+            }
             stream_copy_to_stream($stream, $out);
             fclose($out);
             fclose($stream);
