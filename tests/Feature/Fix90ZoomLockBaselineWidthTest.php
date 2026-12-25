@@ -1,0 +1,25 @@
+<?php
+namespace Tests\Feature;
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+/** fix95: fix90 superseded — zoom lock reverted to pre-fix86. */
+class Fix90ZoomLockBaselineWidthTest extends TestCase
+{
+    use RefreshDatabase;
+    public function test_reverted_to_pre_fix86(): void
+    {
+        Product::create(['title'=>'سنگ شکن BNSA','slug'=>'sang-shekan-bnsa','excerpt'=>'x','description'=>'<p>x</p>','is_published'=>true]);
+        $html = $this->get('/products/sang-shekan-bnsa')->assertOk()->getContent();
+        $this->assertStringContainsString('var zoom = (state.percent / 100) * (state.baselineDpr / nowDpr);', $html);
+        $this->assertStringContainsString('ZL lock', $html);
+        $this->assertStringNotContainsString('baselineWidth', $html);
+        $this->assertStringNotContainsString('data-arman-zl-compensate style', $html);
+    }
+    public function test_nothing_on_real_domain(): void
+    {
+        Product::create(['title'=>'سنگ شکن BNSA','slug'=>'sang-shekan-bnsa','excerpt'=>'x','description'=>'<p>x</p>','is_published'=>true]);
+        $this->get('https://mihansangshekan.com/products/sang-shekan-bnsa')->assertOk()
+            ->assertDontSee('arman_design_zoom_lock', false)->assertDontSee('arman-zl-badge', false);
+    }
+}

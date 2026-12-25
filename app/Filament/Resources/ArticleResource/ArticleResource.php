@@ -8,6 +8,8 @@ use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -39,10 +41,21 @@ class ArticleResource extends Resource
             Forms\Components\RichEditor::make('body')->label('متن مقاله')->required()->columnSpanFull(),
             Forms\Components\TextInput::make('meta_title')->label('عنوان سئو')->nullable()->maxLength(190),
             Forms\Components\Textarea::make('meta_description')->label('توضیحات متا')->rows(2)->maxLength(320),
-            Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی مقاله')
-                ->options(['inject'=>'تزریقی','replace'=>'جایگزین کامل صفحه مقاله'])->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
-            Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این مقاله (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
-                ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل صفحه مقاله همین کد می‌شود. خالی یعنی پیش‌فرض. PHP اجرا نمی‌شود.'),
+            // fix82: all page customization in ONE section with tabs.
+            Section::make('شخصی‌سازی صفحه مقاله')->columnSpanFull()
+                ->description('همه کدهای شخصی‌سازی این صفحه همین یک جاست؛ خالی یعنی پیش‌فرض سایت.')
+                ->schema([Tabs::make('شخصی‌سازی صفحه مقاله')->columnSpanFull()->tabs([
+                    Tab::make('کد کل صفحه')->schema([
+                        Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی مقاله')
+                            ->options(['inject'=>'تزریقی','replace'=>'جایگزین کامل صفحه مقاله'])->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
+                        Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این مقاله (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
+                            ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل صفحه مقاله همین کد می‌شود. خالی یعنی پیش‌فرض. PHP اجرا نمی‌شود.'),
+                    ]),
+                    Tab::make('مسیر صفحه')->schema(\App\Filament\Support\BreadcrumbFields::make('مقاله'))->columns(3),
+                    Tab::make('بخش عنوان')->schema(\App\Filament\Support\TitleSectionFields::make('مقاله')),
+                    Tab::make('بخش توضیحات')->schema(\App\Filament\Support\DescriptionSectionFields::make('مقاله')),
+                    Tab::make('بخش نظرات')->schema(\App\Filament\Support\CommentsSectionFields::make('مقاله')),
+                ])]),
             Forms\Components\Toggle::make('is_published')->label('منتشر شده')->default(false),
             Forms\Components\DateTimePicker::make('published_at')->label('تاریخ انتشار')->seconds(false)->nullable(),
         ])->columns(2)]);

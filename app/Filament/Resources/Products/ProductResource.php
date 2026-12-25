@@ -9,6 +9,9 @@ use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -113,8 +116,63 @@ class ProductResource extends Resource
                     ->helperText('خالی بگذارید تا از عنوان ساخته شود. بعد از انتشار تغییرش ندهید.')->validationAttribute('نامک'),
                 Forms\Components\Select::make('category_id')->label('دسته‌بندی')->searchable()->nullable()
                     ->options(fn () => Category::activeFor('product')->pluck('name', 'id')),
-                Forms\Components\Select::make('cover_media_id')->label('تصویر کاور')->searchable()->nullable()
-                    ->options(fn () => Media::where('mime_type', 'like', 'image/%')->where('mime_type', '!=', 'image/svg+xml')->pluck('filename', 'id')),
+                // fix49: direct cover upload (becomes a Media record on
+                // save via ProductCoverUpload); existing-media Select kept.
+                Forms\Components\FileUpload::make('cover_upload')->label('تصویر کاور (آپلود مستقیم)')
+                    ->disk('public')->directory('media/'.date('Y/m'))
+                    ->acceptedFileTypes(\App\Support\ProductCoverUpload::IMAGE_MIME_TYPES)
+                    ->maxSize(5120)->image()->imagePreviewHeight('160')
+                    ->helperText('عکس محصول را همین‌جا آپلود کنید؛ خودکار وارد «رسانه‌ها» می‌شود و کاور همین محصول می‌شود. حداکثر ۵ مگابایت.'),
+                Forms\Components\Placeholder::make('current_cover')->label('کاور فعلی')
+                    ->content(fn ($record) => $record?->cover
+                        ? new \Illuminate\Support\HtmlString('<img src="'.e($record->cover->url).'" alt="" style="height:120px;border-radius:12px;object-fit:cover">')
+                        : '—')
+                    ->visible(fn ($record) => $record?->cover_media_id !== null && $record?->cover !== null),
+                Forms\Components\Select::make('cover_media_id')->label('یا انتخاب از رسانه‌های قبلی')->searchable()->nullable()
+                    ->options(fn () => Media::where('mime_type', 'like', 'image/%')->where('mime_type', '!=', 'image/svg+xml')->pluck('filename', 'id'))
+                    ->helperText('اگر عکس قبلاً در رسانه‌ها هست از اینجا انتخاب کنید. خالی یعنی بدون کاور. آپلود مستقیم بالا بر این انتخاب مقدم است.')
+                    // fix49: a customer without media access cannot browse
+                    // the library, but may still upload a cover directly.
+                    ->visible(function () {
+                        $user = auth()->user();
+                        if (!($user?->isClientOnly() ?? false)) return true;
+                        $site = \App\Support\CurrentSite::get()
+                            ?? \App\Support\ClientPermissions::clientSiteOf($user);
+                        return \App\Support\ClientPermissions::levelFor($site, 'media') !== 'none';
+                    }),
+                // fix53: per-product image size/fit; empty = site default
+                // from Customizer. Same form in customer panel.
+                // fix54: percent of the image column (30-100); empty = site default.
+                // fix56: slider + number synced; percent of PAGE width.
+                Forms\Components\ViewField::make('image_size_percent')
+                    ->label('اندازه عکس این محصول (درصد از عرض صفحه)')
+                    ->view('filament.forms.product-image-percent')
+                    ->rules(['nullable', 'integer', 'min:10', 'max:100'])
+                    ->helperText('۱۰۰٪ یعنی عکس به اندازه کل عرض صفحه، ۵۰٪ یعنی نصف عرض صفحه. خالی یعنی پیش‌فرض سایت.'),
+                Forms\Components\Select::make('image_fit')->label('نمایش عکس این محصول')
+                    ->options(Product::IMAGE_FITS)->nullable()
+                    ->placeholder('پیش‌فرض سایت')
+                    ->helperText('نمایش کامل یعنی کل عکس دیده شود؛ پوشش کامل یعنی قاب پر شود و ممکن است لبه‌های عکس بریده شود.'),
+                // fix55: per-product image placement (RTL); empty = right.
+                // fix57: no placeholder duplicating the first option;
+                // explicit default so the chosen place always saves.
+                Forms\Components\Select::make('image_position')->label('جای عکس این محصول')
+                    ->options(Product::IMAGE_POSITIONS)
+                    ->default('top-right')->required()->live()
+                    ->helperText('عکس را هر جای صفحه همین محصول بگذار: «آزاد (کشیدن و رهاکردن)» یعنی خودت با موس/انگشت هر جای صفحه بگذاریش؛ بقیه حالت‌ها گوشه‌ها، بالا/وسط/پایین و تمام‌عرض‌اند. در موبایل زیر هم چیده می‌شود.'),
+                // fix62: free-placement coordinates; the visual editor below
+                // writes these via direct wire:model inputs + $wire.set on
+                // drag end (fix57 lesson: no entangle).
+                Forms\Components\Hidden::make('image_x_percent')
+                    ->rules(['nullable', 'integer', 'min:0', 'max:100']),
+                Forms\Components\Hidden::make('image_y_percent')
+                    ->rules(['nullable', 'integer', 'min:0', 'max:100']),
+                Forms\Components\ViewField::make('image_free_editor')
+                    ->label('جای آزاد عکس — بکش و رها کن')
+                    ->view('filament.forms.product-image-free-editor')
+                    ->dehydrated(false)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get): bool => $get('image_position') === 'free'),
                 Forms\Components\Textarea::make('excerpt')->label('خلاصه')->rows(2)->maxLength(500)->columnSpanFull(),
                 Forms\Components\RichEditor::make('description')->label('توضیحات')->columnSpanFull(),
                 Forms\Components\TextInput::make('sort_order')->label('ترتیب نمایش')->numeric()->integer()->minValue(0)->default(0)->required()->validationAttribute('ترتیب نمایش'),
@@ -187,14 +245,29 @@ class ProductResource extends Resource
         }
         $extra[] = Forms\Components\TextInput::make('meta_title')->label('عنوان سئو')->nullable()->maxLength(190);
         $extra[] = Forms\Components\Textarea::make('meta_description')->label('توضیحات متا')->rows(2)->maxLength(320);
-        $sections[] = Section::make('کد سفارشی محصول')->columnSpanFull()->schema([
-            Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی محصول')
-                ->options(['inject'=>'تزریقی (به صفحه محصول اضافه شود)','replace'=>'جایگزین کامل صفحه محصول (طراحی کامل با کد)'])
-                ->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
-            Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این محصول (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
-                ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل صفحه محصول همین کد می‌شود (هدر/فوتر می‌مانند). خالی یعنی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'),
-        ]);
+        // fix82: ALL page-customization code slots consolidated into ONE
+        // section with clear tabs — no scattered sections. Same fields
+        // and storage as fix68/75/76/77/79/80, UI only.
         $sections[] = Section::make('مشخصات، مرتبط‌ها و سئو')->columnSpanFull()->schema($extra)->columns(2);
+        $sections[] = Section::make('شخصی‌سازی صفحه محصول')->columnSpanFull()
+            ->description('همه کدهای شخصی‌سازی این صفحه همین یک جاست: کد کل صفحه، مسیر صفحه، عنوان، توضیحات، بخش‌های پیش‌فرض و نظرات. خالی یعنی پیش‌فرض سایت.')
+            ->schema([
+                Tabs::make('شخصی‌سازی صفحه محصول')->columnSpanFull()->tabs([
+                    Tab::make('کد کل صفحه')->schema([
+                        Forms\Components\Select::make('custom_code_mode')->label('حالت کد کل صفحه محصول')
+                            ->options(['inject'=>'تزریقی (به انتهای صفحه پیش‌فرض اضافه شود)','keep_top'=>'حفظ بالای صفحه و کد بقیه صفحه','replace'=>'جایگزین کل صفحه محصول (طراحی کامل با یک کد)'])
+                            ->default('inject')->required(),
+                        Forms\Components\Textarea::make('custom_code')->label('کد کل صفحه این محصول (HTML/CSS)')->rows(18)->maxLength(100000)->columnSpanFull()
+                            ->placeholder('<section>{{breadcrumb}}{{image}}<h1>{{title}}</h1><p>{{excerpt}}</p>{{cta}}{{description}}{{specs}}{{rfq_form}}{{related}}{{comments}}</section>')
+                            ->helperText('در حالت «حفظ بالای صفحه و کد بقیه صفحه» مسیر صفحه، عکس و بخش عنوان دقیقاً همان‌طور که در بخش‌های خودشان تنظیم و کد زده‌ای می‌مانند و اصلاً داخل این کد نیاورشان؛ این کد فقط بقیه صفحه زیر آن‌ها را می‌سازد (توضیحات، محصولات مشابه، نظرات و...). در حالت «جایگزین کل صفحه» همین کد کل بدنه صفحه می‌شود؛ هدر و فوتر می‌مانند. جایگزین‌ها: {{breadcrumb}} مسیر صفحه، {{image}} عکس محصول، {{title}} عنوان، {{category}} دسته‌بندی، {{sku}} کد کالا، {{excerpt}} خلاصه، {{description}} توضیحات، {{specs}} جدول مشخصات فنی، {{cta}} دکمه استعلام/خرید، {{price_note}} یادداشت قیمت، {{rfq_form}} فرم استعلام، {{related}} محصولات مرتبط، {{comments}} نظرات و فرم با هم، {{comments_list}} فقط لیست نظرات، {{comment_form}} فقط فرم ثبت نظر، {{title_section}} بخش عنوان دقیقاً مثل صفحه پیش‌فرض (با کد سفارشی عنوان). {{breadcrumb}} و {{image}} هم دقیقاً با همان تنظیمات مسیر/فونت و جای/اندازه عکس صفحه پیش‌فرض رندر می‌شوند و کد کل صفحه آن‌ها را تغییر نمی‌دهد. هر بخشی را نخواهی، جایگزینش را نگذار تا حذف شود. خالی یعنی پیش‌فرض سایت/صفحه پیش‌فرض. PHP و اسکریپت اجرا نمی‌شود.'),
+                    ]),
+                    Tab::make('مسیر صفحه')->schema(\App\Filament\Support\BreadcrumbFields::make('محصول'))->columns(3),
+                    Tab::make('بخش عنوان')->schema(\App\Filament\Support\TitleSectionFields::make('محصول')),
+                    Tab::make('بخش توضیحات')->schema(\App\Filament\Support\DescriptionSectionFields::make('محصول')),
+                    Tab::make('بخش‌های پیش‌فرض')->schema(\App\Filament\Support\ProductSectionsFields::make())->columns(2),
+                    Tab::make('بخش نظرات')->schema(\App\Filament\Support\CommentsSectionFields::make('محصول')),
+                ]),
+            ]);
 
         return $schema->components($sections);
     }

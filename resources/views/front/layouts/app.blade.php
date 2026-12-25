@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('front.partials.builder-zoom-lock')
     @php
         $siteName = $settings['site_name'] ?? config('app.name');
         $pageTitle = trim($__env->yieldContent('title')) ?: ($settings['meta_title'] ?? $siteName);

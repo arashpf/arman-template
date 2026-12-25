@@ -15,6 +15,10 @@ class HtmlSanitizer
     public static function clean(?string $html): string
     {
         if (!$html) return '';
+        // fix77: rich-editor content sometimes stored as TipTap JSON doc
+        // (import/seed/customer panel) rendered as raw JSON text; convert
+        // it to HTML first so filled descriptions actually show.
+        $html = self::richTextToHtml($html);
         $doc = new DOMDocument('1.0', 'UTF-8');
         libxml_use_internal_errors(true);
         $doc->loadHTML('<?xml encoding="utf-8"?><div id="arman-root">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
@@ -26,6 +30,49 @@ class HtmlSanitizer
         foreach (iterator_to_array($root->childNodes) as $child) $out .= $doc->saveHTML($child);
         return $out;
     }
+    /** TipTap/ProseMirror JSON doc -> HTML; plain HTML passes through. */
+    public static function richTextToHtml(string $html): string
+    {
+        $trimmed = trim($html);
+        if (!str_starts_with($trimmed, '{')) return $html;
+        $doc = json_decode($trimmed, true);
+        if (!is_array($doc) || ($doc['type'] ?? null) !== 'doc' || !is_array($doc['content'] ?? null)) return $html;
+        return self::nodeToHtml($doc);
+    }
+
+    private static function nodeToHtml(array $node): string
+    {
+        $inner = '';
+        foreach ($node['content'] ?? [] as $child) {
+            if (is_array($child)) $inner .= self::nodeToHtml($child);
+        }
+        $text = htmlspecialchars((string) ($node['text'] ?? ''), ENT_QUOTES, 'UTF-8');
+        foreach ($node['marks'] ?? [] as $mark) {
+            $type = $mark['type'] ?? '';
+            if ($type === 'bold') $text = '<strong>' . $text . '</strong>';
+            elseif ($type === 'italic') $text = '<em>' . $text . '</em>';
+            elseif ($type === 'underline') $text = '<u>' . $text . '</u>';
+            elseif ($type === 'strike') $text = '<s>' . $text . '</s>';
+            elseif ($type === 'link') {
+                $href = (string) ($mark['attrs']['href'] ?? '');
+                if (self::safeUrl($href)) $text = '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">' . $text . '</a>';
+            }
+        }
+        return match ($node['type'] ?? '') {
+            'doc' => $inner,
+            'paragraph' => '<p>' . $inner . '</p>',
+            'heading' => '<h' . max(2, min(4, (int) ($node['attrs']['level'] ?? 2))) . '>' . $inner . '</h' . max(2, min(4, (int) ($node['attrs']['level'] ?? 2))) . '>',
+            'bulletList' => '<ul>' . $inner . '</ul>',
+            'orderedList' => '<ol>' . $inner . '</ol>',
+            'listItem' => '<li>' . $inner . '</li>',
+            'blockquote' => '<blockquote>' . $inner . '</blockquote>',
+            'hardBreak' => '<br>',
+            'horizontalRule' => '<hr>',
+            'text' => $text,
+            default => $inner,
+        };
+    }
+
     /** Plain text for meta descriptions/excerpts: script/style content is
      *  dropped too (strip_tags alone would keep alert(1) as visible text). */
     public static function plainText(?string $html): string

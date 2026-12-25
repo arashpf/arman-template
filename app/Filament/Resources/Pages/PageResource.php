@@ -5,7 +5,7 @@ use App\Models\Media;
 use App\Filament\Support\BlockSchemas;
 use App\Models\Page;
 use Filament\Actions; use Filament\Forms; use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section; use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section; use Filament\Schemas\Components\Tabs; use Filament\Schemas\Components\Tabs\Tab; use Filament\Schemas\Schema;
 use Filament\Tables; use Filament\Tables\Table;
 class PageResource extends Resource
 {
@@ -33,9 +33,19 @@ class PageResource extends Resource
             ->helperText('بلوک‌ها با کشیدن (drag) مرتب می‌شوند، قابل کپی/حذف‌اند و هر بلوک از تنظیمات انتهای خودش مخفی یا شخصی‌سازی می‌شود.')
             ->reorderable()->cloneable()->collapsible()
             ->blocks(BlockSchemas::blocks()),
-        Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی صفحه')->options(['inject'=>'تزریقی (به محتوای صفحه اضافه شود)','replace'=>'جایگزین کامل محتوای صفحه'])->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
-        Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این صفحه (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
-            ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل محتوای صفحه همین کد می‌شود (هدر/فوتر می‌مانند). خالی یعنی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'),
+        // fix82: all page customization in ONE section with tabs.
+        Section::make('شخصی‌سازی صفحه برگه')->columnSpanFull()
+            ->description('همه کدهای شخصی‌سازی این صفحه همین یک جاست؛ خالی یعنی پیش‌فرض سایت.')
+            ->schema([Tabs::make('شخصی‌سازی صفحه برگه')->columnSpanFull()->tabs([
+                Tab::make('کد کل صفحه')->schema([
+                    Forms\Components\Select::make('custom_code_mode')->label('حالت کد سفارشی صفحه')->options(['inject'=>'تزریقی (به محتوای صفحه اضافه شود)','replace'=>'جایگزین کامل محتوای صفحه'])->default('inject')->required()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false)),
+                    Forms\Components\Textarea::make('custom_code')->label('کد سفارشی این صفحه (HTML/CSS/JS)')->rows(14)->maxLength(100000)->columnSpanFull()->visible(fn () => !(auth()->user()?->isClientOnly() ?? false))
+                        ->helperText('تزریقی: به انتهای صفحه اضافه می‌شود. جایگزین: کل محتوای صفحه همین کد می‌شود (هدر/فوتر می‌مانند). خالی یعنی پیش‌فرض. لینک عکس را از «رسانه» کپی کنید. PHP اجرا نمی‌شود.'),
+                ]),
+                Tab::make('مسیر صفحه')->schema(\App\Filament\Support\BreadcrumbFields::make('برگه'))->columns(3),
+                Tab::make('بخش عنوان')->schema(\App\Filament\Support\TitleSectionFields::make('برگه')),
+                Tab::make('بخش توضیحات')->schema(\App\Filament\Support\DescriptionSectionFields::make('برگه')),
+            ])]),
         Forms\Components\Toggle::make('is_home')->label('این برگه صفحه اصلی باشد')
             ->helperText('اگر فعال شود، بلوک‌های این برگه در صفحه اصلی سایت نمایش داده می‌شوند.'),
         Forms\Components\Toggle::make('is_published')->label('منتشر شده')->default(false),

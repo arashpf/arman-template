@@ -15,14 +15,15 @@
 ) !!}
 @endsection
 @section('content')
-@if(filled(trim((string) ($product->custom_code ?? ''))) && ($product->custom_code_mode ?? 'inject') === 'replace')
-{!! \App\Support\CustomCode::render($product->custom_code) !!}
-@else
 @php
     $canBuy = method_exists($product, 'canBuy') ? $product->canBuy() : \App\Support\Commerce::canBuy();
     $canQuote = method_exists($product, 'canQuote')
         ? $product->canQuote()
         : (\App\Support\Commerce::canQuote() && $product->quote_enabled);
+    // fix79: per-product/site delete-or-customize for default sections.
+    $showPriceNote = \App\Support\ProductSectionsSettings::enabled($product, 'price_note');
+    $showRfq = $canQuote && \App\Support\ProductSectionsSettings::enabled($product, 'rfq');
+    $showRelated = \App\Support\ProductSectionsSettings::enabled($product, 'related');
     $canBook = method_exists(\App\Support\Commerce::class, 'canBook')
         ? \App\Support\Commerce::canBook()
         : filter_var($settings['commerce_booking_enabled'] ?? '0', FILTER_VALIDATE_BOOLEAN);
@@ -83,26 +84,208 @@
         ? $variants->contains(fn ($v) => !($v->manage_stock ?? false) || (int) ($v->stock ?? 0) > 0)
         : $product->inStock();
 @endphp
-<section class="section-space"><div class="container mx-auto px-4 max-w-4xl">
-    <a href="{{ route('products.index') }}" class="text-sm text-primary">→ بازگشت به {{ \App\Support\Commerce::productsLabel() }}</a>
-    <h1 class="text-3xl font-bold mt-4 mb-4">{{ $product->title }}</h1>
-    <p class="flex flex-wrap gap-2 items-center mb-4">
-        @if($product->category)
-            <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="text-primary text-sm">{{ $product->category->name }}</a>
+@php
+    // fix80: ONE whole-page code slot. Filled = page body is this code
+    // (header/footer remain); empty = default page + section slots.
+    $wholePageCode = \App\Support\ProductPageCode::codeFor($product);
+    // fix85: «حفظ بالای صفحه و کد بقیه صفحه» — default top untouched,
+    // user code only below it (no breadcrumb/image/title in the code).
+    $restPageCode = \App\Support\ProductPageCode::restCodeFor($product);
+    $keepTop = $restPageCode !== null;
+@endphp
+@if($wholePageCode)
+    @php
+        $pageCrumbs = array_values(array_filter([
+            ['name' => 'خانه', 'url' => url('/')],
+            ['name' => \App\Support\Commerce::productsLabel(), 'url' => route('products.index')],
+            $product->category ? ['name' => $product->category->name, 'url' => route('products.index', ['category' => $product->category->slug])] : null,
+            ['name' => $product->title],
+        ]));
+        $pageCta = $showRfq
+            ? '<a href="#quote" class="btn-primary arman-product-cta text-white px-7 py-3.5 font-bold" style="display:inline-block">' . e($quoteText) . '</a>'
+            : ($canBuy && $inStock ? '<a href="#buy" class="btn-cart text-white px-6 py-3 font-bold" style="display:inline-block">' . e($buyText) . '</a>' : '');
+        $pagePriceNote = $showsPrice ? \App\Support\Persian::price($price)
+            : (!$showPriceNote ? ''
+            : (!empty($product->price_label) ? $product->price_label
+            : ($canQuote ? 'قیمت این محصول با استعلام اعلام می‌شود.' : '')));
+        // fix84: {{image}} = exact default cover (size percent/fit/position/
+        // free X-Y geometry), {{title_section}} = exact default title block
+        // incl. title_custom_code. Whole-page code must not change them.
+        $imageSize = $product->resolvedImageSize();
+        $imageFit = $product->resolvedImageFit();
+        $imagePercent = $product->resolvedImageSizePercent();
+        $imagePosition = $product->resolvedImagePosition();
+        if ($imagePosition === 'full-width') $imagePercent = 100;
+        $imageX = $product->resolvedImageXPercent();
+        $imageY = $product->resolvedImageYPercent();
+        $freeImageSide = $product->freeImageSide();
+        $freeRightPercent = $product->freeImageRightPercent();
+        $freeYOffsetRem = $product->freeImageYOffsetRem();
+        $keySpecs = collect(is_array($product->specs ?? null) ? $product->specs : [])->take(4);
+        $productCrumbs = $pageCrumbs;
+        $pageImage = '';
+        if ($product->cover) {
+            $coverHtml = view('front.products.cover', compact('product','imageSize','imageFit','imagePercent','imagePosition','imageX','imageY','freeImageSide','freeYOffsetRem'))->render();
+            $pageImage = view('front.products.top-styles')->render()
+                . ($imagePosition === 'free'
+                    ? '<div class="arman-product-top arman-product-top--free" data-product-image-position="free" style="grid-template-columns:' . $imageX . '% ' . $imagePercent . '% ' . $freeRightPercent . '%">' . $coverHtml . '</div>'
+                    : $coverHtml);
+        }
+        $pageTitleSection = view('front.products.top-styles')->render()
+            . view('front.products.title-section', compact('product','productCrumbs','showRfq','quoteText','canBuy','canQuote','buyText','inStock','showsPrice','price','showPriceNote','typeLabel','keySpecs'))->render();
+    @endphp
+    {!! \App\Support\ProductPageCode::render($wholePageCode, [
+        'breadcrumb' => view('front.partials.breadcrumb', ['crumbs' => $pageCrumbs, 'breadcrumbRecord' => $product])->render(),
+        'image' => $pageImage,
+        'title' => $product->title,
+        'category' => $product->category?->name ?? '',
+        'sku' => $product->sku ?? '',
+        'excerpt' => $product->excerpt ?? '',
+        'description' => \App\Support\HtmlSanitizer::clean($product->description),
+        'specs' => \App\Support\DescriptionSectionSettings::specsHtml($product->specs),
+        'cta' => $pageCta,
+        'price_note' => $pagePriceNote,
+        'rfq_form' => $showRfq ? view('front.products.rfq-form', ['product' => $product, 'settings' => $settings ?? [], 'quoteText' => $quoteText, 'variants' => $variants])->render() : '',
+        'related' => ($showRelated && $related->isNotEmpty()) ? view('front.products.related', ['product' => $product, 'related' => $related, 'settings' => $settings ?? []])->render() : '',
+        'comments' => \App\Support\Modules::enabled('comments')
+            ? view('front.partials.comments', ['comments' => $product->comments, 'commentType' => 'product', 'commentSlug' => $product->slug, 'commentRecord' => $product, 'commentTitle' => $product->title])->render()
+            : '',
+        'comments_list' => \App\Support\Modules::enabled('comments')
+            ? view('front.partials.comments-list', ['comments' => $product->comments])->render()
+            : '',
+        'title_section' => $pageTitleSection,
+        'comment_form' => \App\Support\Modules::enabled('comments')
+            ? view('front.partials.comment-form', ['commentType' => 'product', 'commentSlug' => $product->slug])->render()
+            : '',
+    ]) !!}
+@else
+@php
+    // fix52: contained product image — fixed aspect box, per-site size/fit
+    // from Customizer «قالب و رنگ‌ها» (defaults: medium + full image visible).
+    // fix53: per-product override wins, else site customizer setting.
+    $imageSize = $product->resolvedImageSize();
+    $imageFit = $product->resolvedImageFit();
+    // fix54: real percent width (inline style, no dynamic utility classes).
+    $imagePercent = $product->resolvedImageSizePercent();
+    // fix55: per-product image placement (right default / left / center-top).
+    $imagePosition = $product->resolvedImagePosition();
+    // fix56: full-width placement always spans the whole page container.
+    if ($imagePosition === 'full-width') $imagePercent = 100;
+    $imageAtTop = in_array($imagePosition, ['top-right', 'top-left', 'top-center', 'full-width', 'corner-top-right', 'corner-top-left', 'free'], true);
+    // fix62: free placement — dragged anywhere on the full-width hero.
+    $imageIsFree = $imagePosition === 'free';
+    $freeLayout = $imageIsFree && $product->cover;
+    $imageX = $product->resolvedImageXPercent();
+    $imageY = $product->resolvedImageYPercent();
+    // fix58: bottom corners anchor to the bottom of the top content area.
+    $imageAtBottomCorner = in_array($imagePosition, ['corner-bottom-right', 'corner-bottom-left'], true);
+    $imageIsCorner = str_starts_with($imagePosition, 'corner-');
+    // fix61: full-bleed corner hero only when there is an image to place.
+    $cornerLayout = $imageIsCorner && $product->cover;
+    // fix59: reserved corner height follows the image's natural ratio
+    // (media width/height) instead of assuming 4/3.
+    $cornerRatio = $imageFit === 'cover' ? 0.75
+        : (($product->cover && $product->cover->width && $product->cover->height)
+            ? round($product->cover->height / $product->cover->width, 4) : 0.75);
+    // fix64: exact free geometry — hero is FULL PAGE WIDTH (rendered
+    // outside the centered container below) and a 3-column grid
+    // [X% | size% | right%]. Image left edge = exactly X% of page
+    // width, width = exactly size% (X=71,size=29 => flush right edge).
+    // No container padding, no offset cap (fix63 had both, leaving the
+    // page edge empty). Text takes the wider remaining column beside
+    // the image; hero height auto = max(image, text).
+    $freeImageSide = $product->freeImageSide();
+    $freeRightPercent = $product->freeImageRightPercent();
+    $freeTextColumn = $product->freeTextColumn();
+    $freeYOffsetRem = $product->freeImageYOffsetRem();
+    $keySpecs = collect(is_array($product->specs ?? null) ? $product->specs : [])->take(4);
+@endphp
+@include('front.products.top-styles')
+<section class="section-space" style="padding-top:1.6rem">
+    {{-- fix71: professional top section. Breadcrumb default flush with
+         the content-container edge; free place renders full-bleed so
+         X=100 is flush with the PAGE right edge (was trapped inside
+         the centered container, leaving the corner empty). --}}
+    @php
+    $productCrumbs = array_values(array_filter([
+        ['name' => 'خانه', 'url' => url('/')],
+        ['name' => \App\Support\Commerce::productsLabel(), 'url' => route('products.index')],
+        $product->category ? ['name' => $product->category->name, 'url' => route('products.index', ['category' => $product->category->slug])] : null,
+        ['name' => $product->title],
+    ]));
+    $breadcrumbFree = \App\Support\BreadcrumbSettings::resolve($product)['free'];
+    @endphp
+    @if($breadcrumbFree)
+        @include('front.partials.breadcrumb', ['crumbs' => $productCrumbs, 'breadcrumbRecord' => $product])
+    @else
+        <div class="container mx-auto px-4 max-w-6xl">
+            @include('front.partials.breadcrumb', ['crumbs' => $productCrumbs, 'breadcrumbRecord' => $product])
+        </div>
+    @endif
+    <div class="container mx-auto px-4 max-w-6xl" style="margin-top:1.1rem">
+    {{-- fix61: corner hero breaks out of the centered container so the
+         image anchors to the page edge; rest of the page stays contained. --}}
+    @if($cornerLayout || $freeLayout)</div>@endif
+    <div class="arman-product-top arman-product-top--{{ $imagePosition }} @if($cornerLayout)arman-product-top--corner @endif @if($freeLayout)arman-product-top--free-image-{{ $freeImageSide }} @endif" data-product-image-position="{{ $imagePosition }}" @if($cornerLayout)style="--arman-corner-percent:{{ $imagePercent }};--arman-corner-ratio:{{ $cornerRatio }}"@endif @if($freeLayout)style="grid-template-columns:{{ $imageX }}% {{ $imagePercent }}% {{ $freeRightPercent }}%"@endif>
+        @if($imageAtTop)
+            @include('front.products.cover')
         @endif
-        @if($typeLabel)<span class="text-xs bg-gray-100 text-gray-700 rounded-full px-2 py-0.5">{{ $typeLabel }}</span>@endif
-        @if(!empty($product->duration_days))
-            <span class="text-xs bg-gray-100 text-gray-700 rounded-full px-2 py-0.5">
-                مدت دسترسی: {{ \App\Support\Persian::digits($product->duration_days) }} روز
-            </span>
+        @include('front.products.title-section')
+        @if($imageAtBottomCorner)
+            @include('front.products.cover')
         @endif
-        @if($product->sku)<span class="text-xs opacity-80">کد کالا: {{ $product->sku }}</span>@endif
-    </p>
-    @if($product->cover)
-        <img src="{{ $product->cover->url }}" alt="{{ $product->cover->alt ?: $product->title }}"
-             class="w-full" style="border-radius:var(--radius)" loading="lazy">
+    </div>
+    @if($cornerLayout || $freeLayout)<div class="container mx-auto px-4 max-w-6xl">@endif
+
+    @if($imagePosition === 'middle')
+        @include('front.products.cover')
     @endif
 
+    @if($keepTop)
+        {{-- fix85: top above is the exact default top (breadcrumb +
+             image free placement + title section with their own saved
+             code/settings). Below-default sections are NOT rendered;
+             only the user rest code renders, outside the container.
+             breadcrumb/image/title_section placeholders are emptied
+             so they can never duplicate or reapply the top. --}}
+        @if($imagePosition === 'bottom')
+            @include('front.products.cover')
+        @endif
+</div></section>
+        @php
+            $restCta = $showRfq
+                ? '<a href="#quote" class="btn-primary arman-product-cta text-white px-7 py-3.5 font-bold" style="display:inline-block">' . e($quoteText) . '</a>'
+                : ($canBuy && $inStock ? '<a href="#buy" class="btn-cart text-white px-6 py-3 font-bold" style="display:inline-block">' . e($buyText) . '</a>' : '');
+            $restPriceNote = $showsPrice ? \App\Support\Persian::price($price)
+                : (!$showPriceNote ? ''
+                : (!empty($product->price_label) ? $product->price_label
+                : ($canQuote ? 'قیمت این محصول با استعلام اعلام می‌شود.' : '')));
+        @endphp
+        {!! \App\Support\ProductPageCode::render($restPageCode, [
+            'breadcrumb' => '',
+            'image' => '',
+            'title_section' => '',
+            'title' => $product->title,
+            'category' => $product->category?->name ?? '',
+            'sku' => $product->sku ?? '',
+            'excerpt' => $product->excerpt ?? '',
+            'description' => \App\Support\HtmlSanitizer::clean($product->description),
+            'specs' => \App\Support\DescriptionSectionSettings::specsHtml($product->specs),
+            'cta' => $restCta,
+            'price_note' => $restPriceNote,
+            'rfq_form' => $showRfq ? view('front.products.rfq-form', ['product' => $product, 'settings' => $settings ?? [], 'quoteText' => $quoteText, 'variants' => $variants])->render() : '',
+            'related' => ($showRelated && $related->isNotEmpty()) ? view('front.products.related', ['product' => $product, 'related' => $related, 'settings' => $settings ?? []])->render() : '',
+            'comments' => \App\Support\Modules::enabled('comments')
+                ? view('front.partials.comments', ['comments' => $product->comments, 'commentType' => 'product', 'commentSlug' => $product->slug, 'commentRecord' => $product, 'commentTitle' => $product->title])->render()
+                : '',
+            'comments_list' => \App\Support\Modules::enabled('comments')
+                ? view('front.partials.comments-list', ['comments' => $product->comments])->render()
+                : '',
+            'comment_form' => \App\Support\Modules::enabled('comments')
+                ? view('front.partials.comment-form', ['commentType' => 'product', 'commentSlug' => $product->slug])->render()
+                : '',
+        ], true) !!}
+    @else
     @if($showsPrice)
         <p class="my-6" aria-live="polite">
             @if($saleActive && $product->price)
@@ -140,15 +323,15 @@
                 </table>
             </div>
         @endif
-    @elseif(!empty($product->price_label))
+    @elseif(!empty($product->price_label) && $showPriceNote)
         <p class="my-6 text-primary text-xl font-bold">{{ $product->price_label }}</p>
-    @elseif($canQuote)
+    @elseif($canQuote && $showPriceNote)
         <p class="my-6 opacity-70">قیمت این محصول با استعلام اعلام می‌شود.</p>
     @endif
 
     @if($canBuy)
         @if($inStock)
-            <form action="{{ route('cart.add', $product->slug) }}" method="post" class="mb-8" data-buy-form>
+            <form id="buy" action="{{ route('cart.add', $product->slug) }}" method="post" class="mb-8" data-buy-form>
                 @csrf
                 @if($variants->isNotEmpty())
                     <fieldset class="mb-4">
@@ -185,7 +368,7 @@
                     <input id="product-quantity" type="number" name="quantity" value="1" min="1" max="99"
                            class="border rounded-lg px-3 py-2 w-20 text-gray-800">
                     <button type="submit" class="btn-cart text-white px-6 py-3 font-bold">{{ $buyText }}</button>
-                    @if($canQuote)
+                    @if($showRfq)
                         <a href="#quote" class="btn-outline px-6 py-3 font-bold">{{ $quoteText }}</a>
                     @endif
                     <span class="text-sm opacity-70" data-stock-label>
@@ -200,10 +383,8 @@
             </form>
         @else
             <p class="text-red-600 font-bold mb-8">ناموجود</p>
-            @if($canQuote)<p class="mb-8"><a href="#quote" class="btn-outline px-6 py-3 font-bold inline-block">{{ $quoteText }}</a></p>@endif
+            @if($showRfq)<p class="mb-8"><a href="#quote" class="btn-outline px-6 py-3 font-bold inline-block">{{ $quoteText }}</a></p>@endif
         @endif
-    @elseif($canQuote)
-        <p class="mb-8"><a href="#quote" class="btn-primary text-white px-6 py-3 font-bold inline-block">{{ $quoteText }}</a></p>
     @endif
 
     @if($canBook && in_array($productType, ['service', 'course'], true) && \Illuminate\Support\Facades\Route::has('booking.create'))
@@ -212,6 +393,15 @@
         </p>
     @endif
 
+    {{-- fix77: per-product/site custom description section code. --}}
+    @php $descriptionSectionCode = \App\Support\DescriptionSectionSettings::codeFor($product); @endphp
+    @if($descriptionSectionCode)
+        {!! \App\Support\DescriptionSectionSettings::render($descriptionSectionCode, [
+            'title' => $product->title,
+            'description' => \App\Support\HtmlSanitizer::clean($product->description),
+            'specs' => \App\Support\DescriptionSectionSettings::specsHtml($product->specs),
+        ]) !!}
+    @else
     <div class="leading-8 space-y-4">{!! \App\Support\HtmlSanitizer::clean($product->description) !!}</div>
 
     @if(!empty($product->specs))
@@ -225,79 +415,49 @@
             @endforeach
         </table>
     @endif
+    @endif
 
     @if($product->catalog)
         <a href="{{ $product->catalog->url }}" download class="btn-outline px-6 py-3 inline-block mt-8 font-bold">دانلود کاتالوگ محصول</a>
     @endif
 
-    @if($canQuote)
-        <div id="quote" class="arman-card card-{{ $settings['card_style'] ?? 'shadow' }} p-6 mt-10">
-            <h2 class="text-2xl font-bold mb-2">{{ $quoteText }}</h2>
-            <p class="opacity-70 text-sm mb-6">مشخصات و تعداد موردنیاز را بفرستید تا پیش‌فاکتور آماده شود.</p>
-            <form action="{{ route('products.quote', $product->slug) }}" method="post" class="grid md:grid-cols-2 gap-4">
-                @csrf
-                <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <label class="text-sm" for="quote-name">نام و نام خانوادگی *
-                    <input id="quote-name" name="name" required autocomplete="name" value="{{ old('name', auth()->user()?->name) }}"
-                           class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                </label>
-                <label class="text-sm" for="quote-company">نام شرکت
-                    <input id="quote-company" name="company" autocomplete="organization" value="{{ old('company') }}"
-                           class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                </label>
-                <label class="text-sm" for="quote-phone">شماره تماس *
-                    <input id="quote-phone" name="phone" required autocomplete="tel" inputmode="tel"
-                           value="{{ old('phone', auth()->user()?->phone) }}"
-                           class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                </label>
-                <label class="text-sm" for="quote-email">ایمیل
-                    <input id="quote-email" type="email" name="email" autocomplete="email"
-                           value="{{ old('email', auth()->user()?->email) }}"
-                           class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                </label>
-                <label class="text-sm" for="quote-quantity">تعداد موردنیاز
-                    <input id="quote-quantity" type="number" name="quantity" min="1" value="{{ old('quantity') }}"
-                           class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                </label>
-                @if($variants->isNotEmpty())
-                    <label class="text-sm" for="quote-variant">گزینه موردنظر
-                        <select id="quote-variant" name="variant_id" class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">
-                            <option value="">بدون ترجیح</option>
-                            @foreach($variants as $variant)
-                                <option value="{{ $variant->id }}" @selected(old('variant_id') == $variant->id)>
-                                    {{ method_exists($variant, 'label') ? $variant->label() : ($variant->name ?? $variant->title) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
-                @endif
-                <label class="text-sm md:col-span-2" for="quote-message">توضیحات فنی
-                    <textarea id="quote-message" name="message" rows="4"
-                              class="border rounded-lg px-3 py-2 w-full mt-1 text-gray-800">{{ old('message') }}</textarea>
-                </label>
-                @if($errors->any())
-                    <p class="text-red-600 text-sm md:col-span-2" role="alert">{{ $errors->first() }}</p>
-                @endif
-                <button class="btn-primary text-white px-6 py-3 font-bold md:col-span-2">ثبت درخواست استعلام</button>
-            </form>
-        </div>
+    @if($imagePosition === 'bottom')
+        @include('front.products.cover')
     @endif
 
-    @if($related->isNotEmpty())
-        <h2 class="text-2xl font-bold mt-12 mb-6">محصولات مرتبط و مکمل</h2>
-        <div class="grid gap-6 md:grid-cols-3">
-            @php $mainProduct = $product; @endphp
-            @foreach($related as $product)
-                @include('front.partials.product-card')
-            @endforeach
-            @php $product = $mainProduct; @endphp
-        </div>
+    @if($showRfq)
+        @php ob_start(); @endphp
+        @include('front.products.rfq-form')
+        @php
+            $rfqHtml = ob_get_clean();
+            $rfqSectionCode = \App\Support\ProductSectionsSettings::codeFor($product, 'rfq');
+        @endphp
+        @if($rfqSectionCode)
+            {!! \App\Support\ProductSectionsSettings::render($rfqSectionCode, 'rfq_form', ['title' => $product->title, 'rfq_form' => $rfqHtml]) !!}
+        @else
+            {!! $rfqHtml !!}
+        @endif
+    @endif
+
+    @if($showRelated && $related->isNotEmpty())
+        @php ob_start(); @endphp
+        @include('front.products.related')
+        @php
+            $relatedHtml = ob_get_clean();
+            $relatedSectionCode = \App\Support\ProductSectionsSettings::codeFor($product, 'related');
+        @endphp
+        @if($relatedSectionCode)
+            {!! \App\Support\ProductSectionsSettings::render($relatedSectionCode, 'related', ['title' => $product->title, 'related' => $relatedHtml]) !!}
+        @else
+            {!! $relatedHtml !!}
+        @endif
     @endif
 
     @if(\App\Support\Modules::enabled('comments'))
-        @include('front.partials.comments', ['comments' => $product->comments, 'commentType' => 'product', 'commentSlug' => $product->slug])
+        @include('front.partials.comments', ['comments' => $product->comments, 'commentType' => 'product', 'commentSlug' => $product->slug, 'commentRecord' => $product, 'commentTitle' => $product->title])
     @endif
 </div></section>
+    @endif
 <script>
 (function () {
     // Variant picker: price/stock follow the chosen option (vanilla JS).
@@ -315,5 +475,5 @@
 })();
 </script>
 @endif
-@if(filled(trim((string) ($product->custom_code ?? ''))) && ($product->custom_code_mode ?? 'inject') !== 'replace'){!! \App\Support\CustomCode::render($product->custom_code) !!}@endif
+@if(filled(trim((string) ($product->custom_code ?? ''))) && ($product->custom_code_mode ?? 'inject') === 'inject'){!! \App\Support\CustomCode::render($product->custom_code) !!}@endif
 @endsection

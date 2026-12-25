@@ -31,7 +31,7 @@ class Customizer extends Page implements HasForms
         'site_name','site_tagline','general_custom_code','theme_custom_code','commerce_custom_code','site_logo',
         'active_theme','color_palette','primary_color','secondary_color','accent_color','surface_color',
         'background_color','text_color','font_family','font_scale','radius_scale','spacing_scale','color_mode',
-        'button_style','card_style','hero_layout','content_width','logo_height','custom_css',
+        'button_style','card_style','product_image_size','product_image_size_percent','product_image_fit','breadcrumb_enabled','breadcrumb_font_size','breadcrumb_position','breadcrumb_custom_code','title_custom_code','comments_custom_code','description_custom_code','product_price_note_enabled','product_rfq_enabled','rfq_custom_code','product_related_enabled','related_custom_code','product_page_custom_code','hero_layout','content_width','logo_height','custom_css',
         'header_layout','header_sticky','header_show_search','header_show_phone','header_show_cart',
         'header_cta_text','header_cta_url','header_topbar_text','header_custom_code',
         'footer_layout','footer_columns','footer_show_newsletter','footer_show_social','footer_show_badges','copyright_text','footer_custom_code',
@@ -47,6 +47,10 @@ class Customizer extends Page implements HasForms
         if (array_key_exists($q, self::SECTIONS)) $this->section = $q;
         $values = [];
         foreach (self::KEYS as $key) $values[$key] = $this->getSetting($key);
+        // fix79: section toggles default ON; an untouched toggle must not save as off.
+        foreach (['product_price_note_enabled','product_rfq_enabled','product_related_enabled'] as $key) {
+            if (($values[$key] ?? '') === '' || $values[$key] === null) $values[$key] = '1';
+        }
         // fix-33: one logo only — an old separate favicon becomes the logo.
         if (empty($values['site_logo'])) $values['site_logo'] = $this->getSetting('site_favicon');
         $this->form->fill($values);

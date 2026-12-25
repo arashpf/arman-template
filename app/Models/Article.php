@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Article extends Model
 {
     use HasUniqueSlug, BelongsToSite, LogsActivity, HasTranslations;
-    protected $fillable = ['title','slug','excerpt','body','cover_media_id','category_id','meta_title','meta_description','is_published','published_at','site_id','custom_code','custom_code_mode'];
+    protected $fillable = ['title','slug','excerpt','body','cover_media_id','category_id','meta_title','meta_description','is_published','published_at','site_id','custom_code','custom_code_mode','breadcrumb_enabled','breadcrumb_position','breadcrumb_font_size','breadcrumb_x_percent','breadcrumb_y_percent','breadcrumb_font_percent','breadcrumb_font_family','breadcrumb_custom_code','title_custom_code','comments_custom_code','description_custom_code'];
     protected $attributes = ['body' => ''];
     protected $casts = ['is_published'=>'boolean','published_at'=>'datetime','cover_media_id'=>'integer','category_id'=>'integer'];
     public function cover(): BelongsTo { return $this->belongsTo(Media::class, 'cover_media_id'); }

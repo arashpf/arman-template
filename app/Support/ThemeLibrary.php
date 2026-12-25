@@ -30,7 +30,7 @@ class ThemeLibrary
         'accent_color', 'surface_color', 'background_color', 'text_color',
         'font_family', 'font_scale', 'radius_scale', 'spacing_scale',
         'color_mode', 'button_style', 'card_style', 'hero_layout',
-        'content_width', 'logo_height', 'custom_css',
+        'content_width', 'logo_height', 'custom_css', 'breadcrumb_enabled', 'breadcrumb_font_size', 'breadcrumb_position', 'breadcrumb_custom_code', 'title_custom_code', 'comments_custom_code', 'description_custom_code','product_price_note_enabled','product_rfq_enabled','rfq_custom_code','product_related_enabled','related_custom_code','product_page_custom_code',
         'header_layout', 'header_sticky', 'header_show_search',
         'header_show_phone', 'header_show_cart', 'header_cta_text',
         'header_cta_url', 'header_topbar_text',

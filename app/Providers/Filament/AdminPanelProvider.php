@@ -50,6 +50,14 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('آرمان | استودیو ساخت سایت')
             ->font('Vazirmatn')
+            // fix53: design zoom lock in the builder sidebar tools;
+            // same localStorage key as the front-site control. Panel-
+            // scoped hook: builder only, never the customer panel, and
+            // filament/partials is excluded from the customer zip.
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_FOOTER,
+                fn (): View => view('filament.partials.builder-zoom-lock-panel'),
+            )
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Indigo,

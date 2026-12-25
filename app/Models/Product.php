@@ -40,6 +40,14 @@ class Product extends Model
         'vendor_id','cost_price',
         // V8 inventory: reorder point + weighted-average cost
         'reorder_point','average_cost',
+        // fix53: per-product image size/fit override (null = site default)
+        'image_size','image_fit','image_size_percent','image_position',
+        // fix62: free-placement editor coordinates (percent of page hero)
+        'image_x_percent','image_y_percent',
+        // fix68: per-product breadcrumb override (null = site default)
+        'breadcrumb_enabled','breadcrumb_position','breadcrumb_font_size','breadcrumb_x_percent','breadcrumb_y_percent','breadcrumb_font_percent','breadcrumb_font_family','breadcrumb_custom_code','title_custom_code','comments_custom_code','description_custom_code',
+        // fix79: price note / RFQ / related section toggles + custom code
+        'price_note_enabled','rfq_enabled','rfq_custom_code','related_enabled','related_custom_code',
     ];
     protected $casts = [
         'is_published'=>'boolean','price'=>'integer','cover_media_id'=>'integer',
@@ -52,8 +60,146 @@ class Product extends Model
         'weight'=>'float','related_product_ids'=>'array',
         'datasheet_media_id'=>'integer','low_stock_threshold'=>'integer',
         'vendor_id'=>'integer','cost_price'=>'integer',
-        'reorder_point'=>'integer','average_cost'=>'integer',
+        'reorder_point'=>'integer','average_cost'=>'integer','image_size_percent'=>'integer',
+        'image_x_percent'=>'integer','image_y_percent'=>'integer',
     ];
+
+    public const IMAGE_SIZES = ['small'=>'کوچک','medium'=>'متوسط','large'=>'بزرگ'];
+    /** fix54: legacy size names mapped to percent of the image column. */
+    public const IMAGE_SIZE_PERCENTS = ['small'=>60,'medium'=>80,'large'=>100];
+    public const IMAGE_FITS = ['contain'=>'نمایش کامل عکس','cover'=>'پوشش کامل قاب'];
+    /** fix56: per-product image placement anywhere on the product page (RTL). */
+    public const IMAGE_POSITIONS = [
+        'top-right'=>'بالای صفحه، سمت راست (پیش‌فرض)',
+        'top-left'=>'بالای صفحه، سمت چپ',
+        'top-center'=>'وسط، بالای صفحه',
+        'middle'=>'وسط صفحه (بین عنوان و توضیحات)',
+        'bottom'=>'پایین صفحه، قبل از استعلام',
+        'full-width'=>'تمام‌عرض، بالای صفحه',
+        // fix58: explicit corners of the product content area.
+        'corner-top-right'=>'گوشه بالا سمت راست',
+        'corner-top-left'=>'گوشه بالا سمت چپ',
+        'corner-bottom-right'=>'گوشه پایین سمت راست',
+        'corner-bottom-left'=>'گوشه پایین سمت چپ',
+        // fix62: drag anywhere on the page (visual editor in the form).
+        'free'=>'آزاد (کشیدن و رهاکردن)',
+    ];
+    /** fix56: fix55 position values mapped to the new keys. */
+    public const IMAGE_POSITION_LEGACY = [
+        'right'=>'top-right', 'left'=>'top-left', 'center'=>'top-center',
+    ];
+
+    /** fix53: this product's image size, else the site customizer setting. */
+    public function resolvedImageSize(): string
+    {
+        if (in_array($this->image_size, array_keys(self::IMAGE_SIZES), true)) return $this->image_size;
+        $site = Setting::get('product_image_size', 'medium');
+        return in_array($site, array_keys(self::IMAGE_SIZES), true) ? $site : 'medium';
+    }
+
+    /**
+     * fix56: image width as percent (10-100) of the PAGE content width
+     * (100 = full page width, 50 = half page width).
+     * Product percent wins, then legacy per-product size, then site
+     * percent setting, then legacy site size, else 100.
+     * (fix52/53 only capped max-height while width stayed 100%, so
+     * medium vs large often looked identical — root cause of the
+     * "no visible change" report.)
+     */
+    public function resolvedImageSizePercent(): int
+    {
+        $percent = $this->image_size_percent;
+        if (is_numeric($percent) && (int) $percent >= 10 && (int) $percent <= 100) return (int) $percent;
+        if (isset(self::IMAGE_SIZE_PERCENTS[$this->image_size])) return self::IMAGE_SIZE_PERCENTS[$this->image_size];
+        $sitePercent = Setting::get('product_image_size_percent');
+        if (is_numeric($sitePercent) && (int) $sitePercent >= 10 && (int) $sitePercent <= 100) return (int) $sitePercent;
+        $site = Setting::get('product_image_size', 'medium');
+        return self::IMAGE_SIZE_PERCENTS[$site] ?? 80;
+    }
+
+    /** fix53: this product's image fit, else the site customizer setting. */
+    public function resolvedImageFit(): string
+    {
+        if (in_array($this->image_fit, array_keys(self::IMAGE_FITS), true)) return $this->image_fit;
+        $site = Setting::get('product_image_fit', 'contain');
+        return in_array($site, array_keys(self::IMAGE_FITS), true) ? $site : 'contain';
+    }
+
+    /** fix56: this product's image position; legacy mapped, invalid = top-right. */
+    public function resolvedImagePosition(): string
+    {
+        $position = self::IMAGE_POSITION_LEGACY[$this->image_position] ?? $this->image_position;
+        return in_array($position, array_keys(self::IMAGE_POSITIONS), true)
+            ? $position : 'top-right';
+    }
+
+    /**
+     * fix62: free-placement X (left edge, percent of page hero width),
+     * clamped so the image never leaves the page horizontally.
+     */
+    public function resolvedImageXPercent(): int
+    {
+        $size = $this->resolvedImageSizePercent();
+        $x = is_numeric($this->image_x_percent) ? (int) $this->image_x_percent : max(0, 100 - $size);
+        return max(0, min(100 - $size, $x));
+    }
+
+    /** fix62: free-placement Y (top edge, percent of hero height), 0-100. */
+    public function resolvedImageYPercent(): int
+    {
+        $y = is_numeric($this->image_y_percent) ? (int) $this->image_y_percent : 0;
+        return max(0, min(100, $y));
+    }
+
+    /**
+     * fix63: adaptive free layout. The dragged X decides the side only:
+     * image centre in the left half => image left, text right (and vice
+     * versa), so text always sits BESIDE the image, never over it.
+     */
+    public function freeImageSide(): string
+    {
+        $centre = $this->resolvedImageXPercent() + $this->resolvedImageSizePercent() / 2;
+        return $centre < 50 ? 'left' : 'right';
+    }
+
+    /** fix63: distance from the page edge, capped so text keeps >=20%. */
+    public function freeImageOffsetPercent(): int
+    {
+        $size = $this->resolvedImageSizePercent();
+        $edge = $this->freeImageSide() === 'left'
+            ? $this->resolvedImageXPercent()
+            : 100 - $this->resolvedImageXPercent() - $size;
+        return max(0, min(max(0, 80 - $size), $edge));
+    }
+
+    /** fix63: dragged Y becomes a capped vertical offset (rem). */
+    public function freeImageYOffsetRem(): float
+    {
+        return round(min(12, $this->resolvedImageYPercent() * 0.15), 2);
+    }
+
+    /**
+     * fix64: exact free geometry. The hero is full page width and a
+     * 3-column grid [X% | size% | right%]: the image's left edge is at
+     * exactly X% of the page width and its width exactly size%, with
+     * NO centered-container padding and NO offset cap (fix63 had both,
+     * so X=71/size=29 still left the page's right side empty).
+     * X=71, size=29 => right space 0, image flush with the page edge.
+     */
+    public function freeImageRightPercent(): int
+    {
+        return max(0, 100 - $this->resolvedImageXPercent() - $this->resolvedImageSizePercent());
+    }
+
+    /**
+     * fix64: text sits in the wider remaining space beside the image:
+     * grid column 1 (left of image, width X%) or column 3 (right of
+     * image, width right%). Never over the image.
+     */
+    public function freeTextColumn(): int
+    {
+        return $this->resolvedImageXPercent() >= $this->freeImageRightPercent() ? 1 : 3;
+    }
 
     public function cover(): BelongsTo { return $this->belongsTo(Media::class, 'cover_media_id'); }
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
