@@ -55,6 +55,7 @@ class ModulesFormsNewsletterCommentsTest extends TestCase
     }
     public function test_comments_wait_for_moderation_then_show(): void
     {
+        Setting::set('comments_require_approval','1');
         $article = Article::create(['title'=>'مقاله نظر','body'=>'متن','is_published'=>true]);
         $this->post('/comments/article/'.$article->slug, [
             'name'=>'خواننده','body'=>'نظر خوبی بود، ممنون.',

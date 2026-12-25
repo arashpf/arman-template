@@ -9,6 +9,13 @@
                     <span class="text-gray-600">{{ \App\Support\Persian::digits($comment->created_at->format('Y/m/d')) }}</span>
                 </div>
                 <p class="text-gray-600 leading-8">{{ $comment->body }}</p>
+                @foreach($comment->replies ?? [] as $reply)
+                    <div class="mt-4 mr-6 border-r-4 border-orange-500 bg-orange-50 rounded-lg p-4">
+                        <strong class="text-sm">{{ $reply->name }}</strong>
+                        <span class="text-xs text-orange-700">پاسخ فروشگاه</span>
+                        <p class="text-gray-700 leading-8 mt-1">{{ $reply->body }}</p>
+                    </div>
+                @endforeach
             </article>
         @empty
             <p class="text-gray-500 text-sm">هنوز نظری ثبت نشده است.</p>

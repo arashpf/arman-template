@@ -17,7 +17,7 @@ class ArticleController extends Controller
     }
     public function show(string $slug): View
     {
-        $article = Article::published()->with(['cover','category','comments' => fn ($q) => $q->approved()])->where('slug',$slug)->firstOrFail();
+        $article = Article::published()->with(['cover','category','comments' => fn ($q) => $q->approved()->topLevel()->with(['replies' => fn ($r) => $r->approved()])])->where('slug',$slug)->firstOrFail();
         return view(\App\Support\Theme::view('articles.show'), compact('article'));
     }
 }

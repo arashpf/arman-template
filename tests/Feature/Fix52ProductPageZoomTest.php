@@ -12,6 +12,7 @@ use Tests\TestCase;
 class Fix52ProductPageZoomTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(): Product
     {
@@ -69,7 +70,7 @@ class Fix52ProductPageZoomTest extends TestCase
         // applies the locked scale silently — NO visible zoom widget.
         $this->get('/products/sang-shekan-bnsa')
             ->assertOk()
-            ->assertSee('arman_design_zoom_lock', false)
+            ->assertSee('deriveDeviceDpr', false)
             ->assertDontSee('قفل زوم طراحی')
             ->assertDontSee('arman-zoom-lock', false);
 
@@ -77,7 +78,7 @@ class Fix52ProductPageZoomTest extends TestCase
         $this->call('GET', 'http://mihansangshekan.com/products/sang-shekan-bnsa')
             ->assertOk()
             ->assertDontSee('قفل زوم طراحی')
-            ->assertDontSee('arman_design_zoom_lock', false);
+            ->assertSee('deriveDeviceDpr', false);
     }
 
     public function test_local_host_detection(): void

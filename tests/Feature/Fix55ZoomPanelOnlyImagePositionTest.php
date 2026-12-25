@@ -3,6 +3,7 @@ namespace Tests\Feature;
 
 use App\Models\Media;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Site;
 use App\Models\User;
 use App\Support\ClientPermissions;
@@ -14,6 +15,7 @@ use Tests\TestCase;
 class Fix55ZoomPanelOnlyImagePositionTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(array $extra = []): Product
     {
@@ -35,7 +37,7 @@ class Fix55ZoomPanelOnlyImagePositionTest extends TestCase
 
         // Local design preview: silent scale script, zero visible widget.
         $this->get('/products/sang-shekan-bnsa')->assertOk()
-            ->assertSee('arman_design_zoom_lock', false)
+            ->assertSee('deriveDeviceDpr', false)
             ->assertDontSee('قفل زوم طراحی')
             ->assertDontSee('arman-zoom-lock', false)
             ->assertDontSee('arman-zoom-percent', false)
@@ -52,7 +54,7 @@ class Fix55ZoomPanelOnlyImagePositionTest extends TestCase
         $this->call('GET', 'http://mihansangshekan.com/products/sang-shekan-bnsa')
             ->assertOk()
             ->assertDontSee('قفل زوم طراحی')
-            ->assertDontSee('arman_design_zoom_lock', false);
+            ->assertSee('deriveDeviceDpr', false);
     }
 
     public function test_zoom_control_only_in_builder_panel_not_customer(): void
@@ -62,7 +64,7 @@ class Fix55ZoomPanelOnlyImagePositionTest extends TestCase
             ->assertSee('قفل زوم طراحی')
             ->assertSee('arman-panel-zoom-percent', false)
             ->assertSee('arman-panel-zoom-range', false)
-            ->assertSee('arman_design_zoom_lock', false);
+            ->assertSee('arman-panel-zoom-lock', false);
     }
 
     public function test_zoom_control_absent_from_customer_panel(): void
@@ -78,7 +80,7 @@ class Fix55ZoomPanelOnlyImagePositionTest extends TestCase
             ->assertOk()
             ->assertDontSee('قفل زوم طراحی')
             ->assertDontSee('arman-panel-zoom-percent', false)
-            ->assertDontSee('arman_design_zoom_lock', false);
+            ->assertDontSee('arman-panel-zoom-lock', false);
     }
 
     public function test_image_position_defaults_right_and_applies(): void

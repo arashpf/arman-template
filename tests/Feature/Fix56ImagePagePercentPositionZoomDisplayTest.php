@@ -3,6 +3,7 @@ namespace Tests\Feature;
 
 use App\Models\Media;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Site;
 use App\Models\User;
 use App\Support\ClientPermissions;
@@ -15,6 +16,7 @@ use Tests\TestCase;
 class Fix56ImagePagePercentPositionZoomDisplayTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(array $extra = []): Product
     {

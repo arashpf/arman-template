@@ -25,7 +25,7 @@ class ProductController extends Controller
     }
     public function show(string $slug): View
     {
-        $product = Product::published()->with(['cover','category','comments' => fn ($q) => $q->approved()])->where('slug',$slug)->firstOrFail();
+        $product = Product::published()->with(['cover','category','comments' => fn ($q) => $q->approved()->topLevel()->with(['replies' => fn ($r) => $r->approved()])])->where('slug',$slug)->firstOrFail();
         return view(\App\Support\Theme::view('products.show'), compact('product'));
     }
 }

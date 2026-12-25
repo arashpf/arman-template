@@ -3,6 +3,7 @@ namespace Tests\Feature;
 
 use App\Models\Media;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,6 +19,7 @@ use Tests\TestCase;
 class Fix61CornerFullBleedZoomTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(array $extra = []): Product
     {
@@ -41,7 +43,7 @@ class Fix61CornerFullBleedZoomTest extends TestCase
         $html = $this->get('/products/sang-shekan-bnsa')->assertOk()->getContent();
 
         $this->assertStringNotContainsString('100vw', $html);
-        $this->assertStringNotContainsString('cqw', $html);
+        $this->assertStringNotContainsString('100cqw', $html); // fix100: cqw appears in zoom-lock unit regex
         $this->assertStringNotContainsString('container-type:inline-size', $html);
         // Full-bleed hero, image pinned 1rem from the section edge,
         // width = chosen percent of the section.

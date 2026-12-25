@@ -120,6 +120,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/account/orders/{number}/reorder', [AccountController::class,'reorder'])->name('orders.reorder');
     Route::get('/account/downloads', [AccountController::class,'downloads'])->name('account.downloads');
     Route::get('/account/installments', [AccountController::class,'installments'])->name('account.installments');
+    Route::post('/admin/design-zoom-lock', [\App\Http\Controllers\Admin\DesignZoomLockController::class,'update'])->middleware('auth')->name('admin.design-zoom-lock');
     Route::get('/admin/exports/leads', [AdminExportController::class,'leads'])
         ->middleware(\App\Http\Middleware\EnsureSiteAccess::class.':admin,editor,shop_manager')
         ->name('admin.exports.leads');

@@ -15,6 +15,7 @@ use Tests\TestCase;
 class Fix54ImagePercentZoomTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(array $extra = []): Product
     {
@@ -96,7 +97,7 @@ class Fix54ImagePercentZoomTest extends TestCase
             ->assertSee('arman-panel-zoom-percent', false)
             ->assertSee('arman-panel-zoom-range', false)
             ->assertSee('type="number"', false)
-            ->assertSee('arman_design_zoom_lock', false);
+            ->assertSee('arman-panel-zoom-lock', false);
     }
 
     public function test_zoom_numeric_input_absent_from_customer(): void
@@ -120,7 +121,7 @@ class Fix54ImagePercentZoomTest extends TestCase
 
         // fix55: front site has NO zoom UI; only the silent scale script.
         $this->get('/products/sang-shekan-bnsa')->assertOk()
-            ->assertSee('arman_design_zoom_lock', false)
+            ->assertSee('deriveDeviceDpr', false)
             ->assertDontSee('arman-zoom-percent', false)
             ->assertDontSee('arman-zoom-range', false)
             ->assertDontSee('arman-zoom-toggle', false)
@@ -129,7 +130,7 @@ class Fix54ImagePercentZoomTest extends TestCase
         $this->call('GET', 'http://mihansangshekan.com/products/sang-shekan-bnsa')
             ->assertOk()
             ->assertDontSee('arman-zoom-percent', false)
-            ->assertDontSee('arman_design_zoom_lock', false)
+            ->assertSee('deriveDeviceDpr', false)
             ->assertDontSee('قفل زوم طراحی');
     }
 }

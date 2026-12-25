@@ -29,11 +29,11 @@ class CustomerComments extends Page
     public function getRows(): array
     {
         if (!Schema::hasTable('comments')) return ['columns' => [], 'rows' => []];
-        $rows = $this->scopeSite(Comment::query()->where('commentable_type', Article::class), 'comments')
+        $rows = $this->scopeSite(Comment::query()->with('commentable')->topLevel(), 'comments')
             ->latest('id')->limit(100)->get()
-            ->map(fn ($c) => [$c->name, \Illuminate\Support\Str::limit(strip_tags((string) $c->body), 90),
-                $c->status, optional($c->created_at)->format('Y-m-d')])->all();
-        return ['columns' => ['نام', 'نظر', 'وضعیت', 'تاریخ'], 'rows' => $rows,
-            'note' => 'نظرات مقالات وبلاگ. نظرهای محصولات در بخش «نظرهای محصولات» مدیریت می‌شود.'];
+            ->map(fn ($c) => [$c->commentable?->title ?? '—', $c->name, \Illuminate\Support\Str::limit(strip_tags((string) $c->body), 90),
+                ['pending'=>'در انتظار تأیید','approved'=>'تأییدشده','rejected'=>'ردشده','spam'=>'اسپم'][$c->status] ?? $c->status, optional($c->created_at)->format('Y-m-d')])->all();
+        return ['columns' => ['محصول / مقاله', 'نام', 'نظر', 'وضعیت', 'تاریخ'], 'rows' => $rows,
+            'note' => 'نظرات محصولات و مقالات سایت شما. برای تأیید، رد یا پاسخ، از بخش «نظرهای محصولات» استفاده کنید.'];
     }
 }

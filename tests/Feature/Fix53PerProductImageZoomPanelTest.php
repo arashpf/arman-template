@@ -15,6 +15,7 @@ use Tests\TestCase;
 class Fix53PerProductImageZoomPanelTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); \App\Models\Setting::set('design_zoom_percent','89','design'); \App\Models\Setting::set('design_zoom_locked','1','design'); }
 
     private function makeProduct(array $extra = []): Product
     {
@@ -99,7 +100,7 @@ class Fix53PerProductImageZoomPanelTest extends TestCase
         $this->actingAs($admin)->get('/admin/products')->assertOk()
             ->assertSee('قفل زوم طراحی')
             ->assertSee('arman-panel-zoom-lock', false)
-            ->assertSee('arman_design_zoom_lock', false);
+            ->assertSee('arman-panel-zoom-lock', false);
     }
 
     public function test_zoom_lock_absent_from_customer_panel(): void

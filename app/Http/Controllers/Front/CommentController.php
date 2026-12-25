@@ -4,7 +4,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Product;
-use App\Models\Setting;
 use Illuminate\Http\Request;
 class CommentController extends Controller
 {
@@ -21,19 +20,17 @@ class CommentController extends Controller
             'email' => ['nullable','email','max:190'],
             'body' => ['required','string','min:3','max:2000'],
         ], [], ['name'=>'نام','body'=>'متن نظر']);
-        // Basic anti-spam: too many links means it waits for moderation anyway.
-        $needsApproval = filter_var(Setting::get('comments_require_approval', '1'), FILTER_VALIDATE_BOOLEAN)
-            || substr_count($data['body'], 'http') > 2;
+        // fix108: every comment waits for the customer/builder to approve it
+        // in the panel before it shows in the product comments box.
         Comment::create([
+            'site_id' => $model->site_id,
             'commentable_type' => $model::class, 'commentable_id' => $model->id,
             'user_id' => $request->user()?->id,
             'name' => strip_tags($data['name']), 'email' => $data['email'] ?? null,
             'body' => strip_tags($data['body']),
-            'status' => $needsApproval ? 'pending' : 'approved',
+            'status' => 'pending',
             'ip_address' => $request->ip(),
         ]);
-        return back()->with('success', $needsApproval
-            ? 'نظر شما ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.'
-            : 'نظر شما منتشر شد.');
+        return back()->with('success', 'نظر شما ثبت شد و پس از تأیید نمایش داده می‌شود.');
     }
 }
