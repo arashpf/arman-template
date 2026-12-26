@@ -12,6 +12,7 @@ class ServiceResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-wrench-screwdriver';
     protected static ?string $navigationLabel = 'خدمات';
     protected static ?string $modelLabel = 'خدمت';
+    protected static ?string $pluralModelLabel = 'خدمت‌ها';
     protected static ?string $slug = 'services';
     protected static ?int $navigationSort = 24;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

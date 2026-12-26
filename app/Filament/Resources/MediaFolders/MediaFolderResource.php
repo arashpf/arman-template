@@ -9,6 +9,7 @@ class MediaFolderResource extends Resource
     protected static ?string $model = MediaFolder::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-folder';
     protected static ?string $navigationLabel = 'پوشه‌های رسانه'; protected static ?string $modelLabel = 'پوشه‌های رسانه';
+    protected static ?string $pluralModelLabel = 'پوشه‌های رسانه';
     protected static string|\UnitEnum|null $navigationGroup = 'محتوا';
     /** v17: hidden from the builder menu to keep it clean; route still works. */
     public static function shouldRegisterNavigation(): bool { return false; }

@@ -243,6 +243,24 @@ class SiteExporter
         'app/Filament/Resources/Categories/', 'app/Filament/Resources/Coupons/',
         'app/Filament/Resources/Pages/', 'app/Filament/Resources/ArticleResource/',
         'app/Filament/Resources/MediaResource.php', 'app/Filament/Resources/MediaResource/',
+        // fix109: also registered in CustomerPanelProvider; without these
+        // the customer panel fatals on a missing class in the exported zip.
+        'app/Filament/Resources/AbandonedCarts/', 'app/Filament/Resources/Comments/',
+        'app/Filament/Resources/ContactMessages/', 'app/Filament/Resources/UserSubscriptions/',
+        'app/Filament/Resources/WalletTransactions/',
+    ];
+
+    /** Builder-only controllers excluded above; routes must not point at them. */
+    private const EXCLUDED_CONTROLLERS = [
+        'PageBuilderController', 'ProductCsvController', 'WordPressImportController',
+        'DesignZoomLockController', 'AdminExportController', 'AnalyticsExportController',
+    ];
+
+    /** Runtime dirs a fresh Laravel install needs (zip keeps them via .gitignore). */
+    public const STORAGE_DIRS = [
+        'storage/app/public', 'storage/framework/cache/data',
+        'storage/framework/sessions', 'storage/framework/views', 'storage/logs',
+        'bootstrap/cache',
     ];
 
     /** Builder-only code that must never ship in the customer zip. */
@@ -251,6 +269,14 @@ class SiteExporter
         $rel = str_replace('\\', '/', $rel);
         if (str_ends_with($rel, '.env') || str_ends_with($rel, '.sqlite')
             || str_ends_with($rel, '.sqlite3')) return true;
+        // fix111: stale framework caches (services/packages/config/routes)
+        // reference builder-only providers (AdminPanelProvider) that are
+        // not in the zip and fatal a fresh install; Laravel regenerates
+        // them. Keep only the .gitignore placeholder.
+        if (str_starts_with($rel, 'bootstrap/cache/')
+            && $rel !== 'bootstrap/cache/.gitignore') return true;
+        // fix109: copy-helper is registered by CustomerPanelProvider too.
+        if ($rel === 'resources/views/filament/partials/copy-helper.blade.php') return false;
         foreach ([
             'app/Providers/Filament/AdminPanelProvider.php',
             'app/Filament/Pages/',          // projects, wizard, customizer, custom codes, modules...
@@ -299,6 +325,49 @@ class SiteExporter
             $original);
         $out = str_replace("url('/admin/login')", "url('/customer/login')", $out);
         return $out;
+    }
+
+    /**
+     * Customer-package routes: builder-only controllers are not in the zip,
+     * so routes pointing at them become a redirect to /customer (the guard
+     * middleware already redirects /admin and /builder there).
+     */
+    public static function customerRoutesFile(string $original): string
+    {
+        $out = $original;
+        // fix111: audit every App\ class the route file imports against
+        // what actually ships in the zip (file exists + not excluded, or
+        // generated into the zip). Anything else — builder-only or simply
+        // missing, e.g. a CommerceController that is not in the package —
+        // becomes a redirect instead of a fatal missing-class route.
+        if (preg_match_all('/^use\s+(App\\\\[A-Za-z0-9_\\\\]+)(?:\s+as\s+(\w+))?;\R?/m', $out, $uses, PREG_SET_ORDER)) {
+            foreach ($uses as $use) {
+                $class = $use[1];
+                $alias = ($use[2] ?? '') !== '' ? $use[2]
+                    : substr($class, strrpos($class, '\\') + 1);
+                $rel = 'app/'.str_replace('\\', '/', substr($class, 4)).'.php';
+                $ships = $rel === 'app/Http/Middleware/CustomerPackageGuard.php'
+                    || (is_file(base_path($rel))
+                        && !self::isExcludedFromCustomerPackage($rel));
+                if ($ships) continue;
+                $out = str_replace($use[0], '', $out);
+                $fqcn = preg_quote($class, '/');
+                $out = preg_replace(
+                    '/\[\s*(?<![A-Za-z0-9_])\\\\?(?:'.$fqcn.'|'.preg_quote($alias, '/').')::class\s*,\s*\'[^\']+\'\s*\]/',
+                    "fn () => redirect('/customer')", $out) ?? $out;
+                $out = preg_replace(
+                    '/(?<![A-Za-z0-9_])\\\\?(?:'.$fqcn.'|'.preg_quote($alias, '/').')::class/',
+                    "fn () => redirect('/customer')", $out) ?? $out;
+            }
+        }
+        // Belt and braces for the known builder-only controller names.
+        $names = implode('|', self::EXCLUDED_CONTROLLERS);
+        $out = preg_replace('/^use [^;]*(?:'.$names.');\R?/m', '', $out) ?? $out;
+        $out = preg_replace(
+            '/\[\s*\\\\?(?:App\\\\Http\\\\Controllers\\\\(?:Admin\\\\)?)?(?:'.$names.')::class\s*,\s*\'[^\']+\'\s*\]/',
+            "fn () => redirect('/customer')", $out) ?? $out;
+        return preg_replace('/\\\\?(?:App\\\\Http\\\\Controllers\\\\(?:Admin\\\\)?)?(?:'.$names.')::class/',
+            "fn () => redirect('/customer')", $out) ?? $out;
     }
 
     /** Guard middleware generated only inside the customer zip. */
@@ -370,6 +439,11 @@ PHP;
         }
         $zip->addFromString('app/Http/Middleware/CustomerPackageGuard.php',
             self::customerGuardMiddleware());
+        // fix109: runtime dirs Laravel needs on a fresh host.
+        foreach (self::STORAGE_DIRS as $dir) {
+            $zip->addEmptyDir($dir);
+            $zip->addFromString($dir.'/.gitignore', "*\n!.gitignore\n");
+        }
         $zip->addFromString('data/site-data.json',
             json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         $zip->addFromString('.env.example', self::envExample($domain));
@@ -395,6 +469,11 @@ PHP;
             if ($rel === 'bootstrap/providers.php' || $rel === 'bootstrap/app.php') continue; // transformed copies added in exportZip
             if ($file->isDir()) { $zip->addEmptyDir($rel); continue; }
             if ($file->isLink()) continue;
+            if (str_starts_with($rel, 'routes/') && str_ends_with($rel, '.php')) {
+                $zip->addFromString($rel,
+                    self::customerRoutesFile((string) file_get_contents($file->getPathname())));
+                continue;
+            }
             $zip->addFile($file->getPathname(), $rel);
         }
     }

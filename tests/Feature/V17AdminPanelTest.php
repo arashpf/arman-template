@@ -48,9 +48,9 @@ class V17AdminPanelTest extends TestCase
     public function test_panel_theme_fixes_scrollbar_side_and_stays_rtl(): void
     {
         $theme = file_get_contents(resource_path('views/filament/partials/panel-theme.blade.php'));
-        $this->assertStringContainsString('html { direction: ltr; }', $theme);
-        $this->assertStringContainsString('body { direction: rtl;', $theme);
-        $this->assertStringContainsString('.fi-sidebar-nav { direction: ltr; }', $theme);
+        $this->assertStringContainsString('html{direction:ltr}', $theme);
+        $this->assertStringContainsString('body{direction:rtl;', $theme);
+        $this->assertStringContainsString('.fi-sidebar-nav{direction:ltr}', $theme);
         $this->assertStringContainsString('Vazirmatn', $theme);
     }
 }

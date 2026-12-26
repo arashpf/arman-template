@@ -1,25 +1,38 @@
-{{-- fix102: panel back to fix100 exactly (baseline null at lock, front captures/normalizes). fix97: baseline DPR captured at lock click (same key/origin as front). fix55: fix55: design zoom percent ONLY here, in builder panel sidebar tools.
-     Numeric input + slider (50-125), lock/unlock, shared DB per-site setting
-     arman_design_zoom_lock; the front site applies it silently with NO
-     visible widget (fix55). The panel itself is NOT zoomed (stays
-     readable). Registered only in AdminPanelProvider; excluded from
+{{-- fix119: NO drawer/toggle/details at all (drawer kept failing for the user).
+     Small compact always-visible card: title, percent, slider, lock button.
+     Lock functionality (DB per-site percent, POST save, front apply)
+     unchanged. Registered only in AdminPanelProvider; excluded from
      customer zip. --}}
-<div id="arman-panel-zoom-lock" dir="rtl" style="margin:12px;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:14px;font-size:13px">
-    <strong style="display:block;margin-bottom:4px">قفل زوم طراحی</strong>
+<style>
+    #arman-panel-zoom-lock{margin:8px 10px;padding:9px 11px;border:1px solid rgba(148,163,184,.28);border-radius:13px;
+        background:rgba(255,255,255,.035);font-size:12.5px}
+    #arman-panel-zoom-lock .wf-zoom-head{display:flex;align-items:center;gap:8px;font-weight:800;line-height:1.5}
+    #arman-panel-zoom-lock .wf-zoom-title{flex:1;white-space:nowrap}
+    #arman-panel-zoom-display{font-size:15px;font-weight:900;color:#fb923c;direction:ltr}
+    #arman-panel-zoom-lock .wf-zoom-site{opacity:.72;margin:2px 0 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #arman-panel-zoom-lock .wf-zoom-controls{display:flex;align-items:center;gap:7px}
+    #arman-panel-zoom-range{flex:1;min-width:52px;accent-color:#ea580c}
+    #arman-panel-zoom-percent{color:#0f172a;border:0;border-radius:8px;padding:4px 5px;width:54px;text-align:center;font-weight:800}
+    #arman-panel-zoom-toggle{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:0;border-radius:8px;
+        padding:5px 11px;font-weight:800;cursor:pointer;white-space:nowrap}
+    #arman-panel-zoom-status{margin:6px 0 0;opacity:.85;line-height:1.6;font-size:11.5px}
+</style>
+<div id="arman-panel-zoom-lock" dir="rtl">
+    <div class="wf-zoom-head">
+        <span class="wf-zoom-title">قفل زوم طراحی</span>
+        <span id="arman-panel-zoom-display">100٪</span>
+    </div>
     @php $dzlSite = \App\Support\DesignZoomLock::builderSite(); @endphp
-    <div style="opacity:.8;margin-bottom:4px">سایت: {{ $dzlSite?->name ?? 'اصلی' }}</div>
-    {{-- fix56: big, unmissable percent number, synced with slider+input --}}
-    <div id="arman-panel-zoom-display" dir="ltr" style="font-size:34px;font-weight:800;line-height:1.2;text-align:center;margin:4px 0 8px">100٪</div>
-    <div style="display:flex;align-items:center;gap:8px">
-        <input type="range" id="arman-panel-zoom-range" min="50" max="125" step="1" value="100" aria-label="درصد زوم طراحی" style="flex:1;min-width:60px">
+    <div class="wf-zoom-site">سایت: {{ $dzlSite?->name ?? 'اصلی' }}</div>
+    <div class="wf-zoom-controls">
+        <input type="range" id="arman-panel-zoom-range" min="50" max="125" step="1" value="100" aria-label="درصد زوم طراحی">
         <span style="display:inline-flex;align-items:center;gap:2px">
-            <input type="number" id="arman-panel-zoom-percent" min="50" max="125" step="1" value="100" aria-label="درصد زوم طراحی" style="color:#0f172a;border-radius:8px;padding:4px 6px;width:64px;text-align:center">
+            <input type="number" id="arman-panel-zoom-percent" min="50" max="125" step="1" value="100" aria-label="درصد زوم طراحی">
             <span>٪</span>
         </span>
-        <button type="button" id="arman-panel-zoom-toggle" style="background:#ea580c;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer">قفل کن</button>
+        <button type="button" id="arman-panel-zoom-toggle">قفل کن</button>
     </div>
-    <p id="arman-panel-zoom-status" style="margin:8px 0 0;opacity:.85;line-height:1.8">قفل نیست</p>
-    <p style="margin:4px 0 0;opacity:.75;line-height:1.8">درصد را اینجا تعیین و قفل کن؛ برای این سایت ذخیره می‌شود و برای همه بازدیدکننده‌ها در هر مرورگری اعمال می‌شود و زوم مرورگر اندازه سایت را عوض نمی‌کند.</p>
+    <p id="arman-panel-zoom-status">قفل نیست</p>
 </div>
 <script>
 (function () {
@@ -50,23 +63,22 @@
         }).catch(function(){
             if (seq !== saveSeq) return;
             state.percent = confirmed.percent; state.locked = confirmed.locked; apply();
-            if (status) status.textContent = 'ذخیره نشد؛ دوباره تلاش کن';
+            document.querySelectorAll('#arman-panel-zoom-status').forEach(function(el){el.textContent='ذخیره نشد؛ دوباره تلاش کن';});
         });
     }
     function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
     function apply() {
-        range.value = String(state.percent);
-        if (display) display.textContent = state.percent + '٪';
-        input.value = String(state.percent);
-        range.disabled = state.locked;
-        input.disabled = state.locked;
-        toggle.textContent = state.locked ? 'باز کن' : 'قفل کن';
-        if (status) status.textContent = state.locked ? ('قفل شده روی ' + state.percent + '٪ — روی سایت اعمال می‌شود') : 'قفل نیست';
+        /* sync EVERY sidebar copy (desktop/mobile duplicates) */
+        document.querySelectorAll('#arman-panel-zoom-range').forEach(function(el){el.value=String(state.percent);el.disabled=state.locked;});
+        document.querySelectorAll('#arman-panel-zoom-display').forEach(function(el){el.textContent=state.percent+'٪';});
+        document.querySelectorAll('#arman-panel-zoom-percent').forEach(function(el){el.value=String(state.percent);el.disabled=state.locked;});
+        document.querySelectorAll('#arman-panel-zoom-toggle').forEach(function(el){el.textContent=state.locked?'باز کن':'قفل کن';});
+        document.querySelectorAll('#arman-panel-zoom-status').forEach(function(el){el.textContent=state.locked?('قفل شده روی '+state.percent+'٪ — روی سایت اعمال می‌شود'):'قفل نیست';});
     }
     function setPercent(v) { state.percent = clamp(v); apply(); saveSoon(); }
-    range.addEventListener('input', function () { setPercent(range.value); });
-    input.addEventListener('input', function () { setPercent(input.value); });
-    toggle.addEventListener('click', function () {
+    /* delegated listeners survive Livewire navigate DOM swaps */
+    window.__wfZoomOnInput = function (v) { setPercent(v); };
+    window.__wfZoomOnToggle = function () {
         clearTimeout(saveTimer);
         state.percent = clamp(input.value);
         state.locked = !state.locked;
@@ -74,7 +86,15 @@
            the front compensation wrong; re-derive on next front load. */
         try { localStorage.removeItem('arman_design_zoom_device_dpr'); } catch (e) {}
         save(); apply();
-    });
+    };
+    if (!window.__wfZoomControls) { window.__wfZoomControls = true;
+        document.addEventListener('input', function (e) {
+            if ((e.target.id === 'arman-panel-zoom-range' || e.target.id === 'arman-panel-zoom-percent') && window.__wfZoomOnInput) window.__wfZoomOnInput(e.target.value);
+        });
+        document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('#arman-panel-zoom-toggle') && window.__wfZoomOnToggle) window.__wfZoomOnToggle();
+        });
+    }
     apply();
 })();
 </script>

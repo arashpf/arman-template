@@ -11,6 +11,7 @@ class AssignmentSubmissionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $navigationLabel = 'پاسخ تکلیف‌ها';
     protected static ?string $modelLabel = 'پاسخ تکلیف';
+    protected static ?string $pluralModelLabel = 'پاسخ‌های تکلیف';
     protected static ?string $slug = 'assignment-submissions';
     protected static ?int $navigationSort = 77;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

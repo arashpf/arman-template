@@ -15,6 +15,7 @@ class ContentEntryResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-archive-box';
     protected static ?string $navigationLabel = 'رکوردهای محتوای سفارشی';
     protected static ?string $modelLabel = 'رکورد محتوا';
+    protected static ?string $pluralModelLabel = 'رکوردهای محتوا';
     protected static ?string $slug = 'content-entries';
     protected static ?int $navigationSort = 26;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

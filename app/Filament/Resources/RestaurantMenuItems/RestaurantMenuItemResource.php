@@ -11,6 +11,7 @@ class RestaurantMenuItemResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
     protected static ?string $navigationLabel = 'منوی رستوران';
     protected static ?string $modelLabel = 'قلم منو';
+    protected static ?string $pluralModelLabel = 'قلم‌های منو';
     protected static ?string $slug = 'restaurant-menu-items';
     protected static ?int $navigationSort = 32;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

@@ -11,6 +11,7 @@ class CommentResource extends Resource
     protected static ?string $model = Comment::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'نظرات'; protected static ?string $modelLabel = 'نظرات';
+    protected static ?string $pluralModelLabel = 'نظرات';
     protected static ?string $slug = 'comments'; protected static ?int $navigationSort = 33;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return static::inCustomerPanel() ? \App\Support\ClientPermissions::currentClientCan('reviews', 'view') : \App\Support\Modules::enabled('comments'); } // v19

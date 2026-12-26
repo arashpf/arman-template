@@ -11,6 +11,7 @@ class SubscriptionPlanResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-path';
     protected static ?string $navigationLabel = 'پلن‌های اشتراک';
     protected static ?string $modelLabel = 'پلن اشتراک';
+    protected static ?string $pluralModelLabel = 'پلن‌های اشتراک';
     protected static ?string $slug = 'subscription-plans';
     protected static ?int $navigationSort = 63;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

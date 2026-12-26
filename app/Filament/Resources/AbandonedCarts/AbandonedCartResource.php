@@ -27,6 +27,7 @@ class AbandonedCartResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
     protected static ?string $navigationLabel = 'سبدهای رهاشده';
     protected static ?string $modelLabel = 'سبد رهاشده';
+    protected static ?string $pluralModelLabel = 'سبدهای رهاشده';
     protected static ?string $slug = 'abandoned-carts';
     protected static ?int $navigationSort = 24;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

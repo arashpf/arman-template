@@ -12,6 +12,7 @@ class FaqResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-question-mark-circle';
     protected static ?string $navigationLabel = 'پرسش‌های متداول';
     protected static ?string $modelLabel = 'پرسش';
+    protected static ?string $pluralModelLabel = 'پرسش‌ها';
     protected static ?string $slug = 'faqs';
     protected static ?int $navigationSort = 22;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

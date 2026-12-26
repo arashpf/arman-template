@@ -11,6 +11,7 @@ class DigitalLicenseResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-key';
     protected static ?string $navigationLabel = 'لایسنس‌های دیجیتال';
     protected static ?string $modelLabel = 'لایسنس';
+    protected static ?string $pluralModelLabel = 'لایسنس‌ها';
     protected static ?string $slug = 'digital-licenses';
     protected static ?int $navigationSort = 65;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

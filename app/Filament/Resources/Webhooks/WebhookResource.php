@@ -12,6 +12,7 @@ class WebhookResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
     protected static ?string $navigationLabel = 'وب‌هوک‌ها';
     protected static ?string $modelLabel = 'وب‌هوک';
+    protected static ?string $pluralModelLabel = 'وب‌هوک‌ها';
     protected static ?string $slug = 'webhooks';
     protected static ?int $navigationSort = 60;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

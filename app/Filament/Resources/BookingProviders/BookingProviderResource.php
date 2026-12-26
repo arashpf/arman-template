@@ -11,6 +11,7 @@ class BookingProviderResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-identification';
     protected static ?string $navigationLabel = 'ارائه‌دهندگان رزرو';
     protected static ?string $modelLabel = 'ارائه‌دهنده';
+    protected static ?string $pluralModelLabel = 'ارائه‌دهندگان';
     protected static ?string $slug = 'booking-providers';
     protected static ?int $navigationSort = 35;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

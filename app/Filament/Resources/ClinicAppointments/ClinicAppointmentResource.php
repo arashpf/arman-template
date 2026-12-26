@@ -11,6 +11,7 @@ class ClinicAppointmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'نوبت‌های کلینیک';
     protected static ?string $modelLabel = 'نوبت';
+    protected static ?string $pluralModelLabel = 'نوبت‌ها';
     protected static ?string $slug = 'clinic-appointments';
     protected static ?int $navigationSort = 73;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

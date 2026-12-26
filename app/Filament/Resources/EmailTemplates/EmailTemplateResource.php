@@ -12,6 +12,7 @@ class EmailTemplateResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope-open';
     protected static ?string $navigationLabel = 'قالب‌های ایمیل';
     protected static ?string $modelLabel = 'قالب ایمیل';
+    protected static ?string $pluralModelLabel = 'قالب‌های ایمیل';
     protected static ?string $slug = 'email-templates';
     protected static ?int $navigationSort = 61;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

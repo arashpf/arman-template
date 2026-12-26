@@ -22,6 +22,7 @@ class ArticleResource extends Resource
     protected static ?string $navigationLabel = 'مقالات';
     protected static string|\UnitEnum|null $navigationGroup = 'محتوا و سئو';
     protected static ?string $modelLabel = 'مقاله';
+    protected static ?string $pluralModelLabel = 'مقاله‌ها';
     protected static ?string $slug = 'articles';
     protected static ?int $navigationSort = 2;
     public static function canAccess(): bool { return static::inCustomerPanel() ? \App\Support\ClientPermissions::currentClientCan('articles', 'view') : \App\Support\Modules::enabled('blog'); } // v19

@@ -67,6 +67,30 @@ class ClientDelivery
     }
 
     /**
+     * fix-110: demo content of the site being delivered (the builder
+     * session project), not of whichever site the domain resolved to.
+     * The BelongsToSite global scope follows CurrentSite (domain), so
+     * on 127.0.0.1 it listed the primary site's demo product; deleting
+     * it passed the checklist, then the session site's own copy showed
+     * up again ("حذف کردم دوباره اومد"). Bypass that scope and pin
+     * the query to currentSite() explicitly; unassigned rows count as
+     * the primary site's, matching BelongsToSite's convention.
+     */
+    private static function demoQuery($query)
+    {
+        $query->withoutGlobalScope('site')
+            ->where(fn ($q) => $q->where('slug', 'like', '%demo%')
+                ->orWhere('title', 'like', '%نمونه%'));
+        $site = self::currentSite();
+        if ($site && Schema::hasColumn($query->getModel()->getTable(), 'site_id')) {
+            $query->where(fn ($q) => $site->is_primary
+                ? $q->where('site_id', $site->id)->orWhereNull('site_id')
+                : $q->where('site_id', $site->id));
+        }
+        return $query;
+    }
+
+    /**
      * @return array{score:int, items:array<int,array{label:string,status:string,hint:string,url:?string}>}
      * status: pass | warn | fail
      */
@@ -108,7 +132,7 @@ class ClientDelivery
             if (Schema::hasTable('pages')) {
                 $pages = self::scopeSite(Page::where('is_published', true))->count();
                 $home = self::scopeSite(Page::where('is_published', true)->where('is_home', true))->exists();
-                foreach (Page::where('slug', 'like', '%demo%')->orWhere('title', 'like', '%نمونه%')->get() as $demoPage) {
+                foreach (self::demoQuery(Page::query())->get() as $demoPage) {
                     $demoItems[] = ['label' => 'برگه: '.$demoPage->title, 'type' => 'page', 'id' => $demoPage->id];
                 }
             }
@@ -116,7 +140,7 @@ class ClientDelivery
                 $menuItems = self::scopeSite(Menu::where('location', 'header'))->withCount('items')->get()->sum('items_count');
             }
             if (Schema::hasTable('products')) {
-                foreach (\App\Models\Product::where('slug', 'like', '%demo%')->orWhere('title', 'like', '%نمونه%')->get() as $demoProduct) {
+                foreach (self::demoQuery(\App\Models\Product::query())->get() as $demoProduct) {
                     $demoItems[] = ['label' => 'محصول: '.$demoProduct->title, 'type' => 'product', 'id' => $demoProduct->id];
                 }
             }

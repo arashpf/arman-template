@@ -9,6 +9,7 @@ class MenuResource extends Resource
     protected static ?string $model = Menu::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bars-3';
     protected static ?string $navigationLabel = 'منوها'; protected static ?string $modelLabel = 'منو';
+    protected static ?string $pluralModelLabel = 'منوها';
     protected static string|\UnitEnum|null $navigationGroup = 'صفحه‌ها و منوها';
     protected static ?string $slug = 'menus'; protected static ?int $navigationSort = 6;
     public static function form(Schema $schema): Schema { return $schema->components([

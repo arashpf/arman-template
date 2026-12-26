@@ -11,6 +11,7 @@ class VendorResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-storefront';
     protected static ?string $navigationLabel = 'فروشندگان';
     protected static ?string $modelLabel = 'فروشنده';
+    protected static ?string $pluralModelLabel = 'فروشندگان';
     protected static ?string $slug = 'vendors';
     protected static ?int $navigationSort = 60;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

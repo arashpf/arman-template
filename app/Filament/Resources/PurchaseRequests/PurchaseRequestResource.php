@@ -11,6 +11,7 @@ class PurchaseRequestResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'درخواست‌های خرید';
     protected static ?string $modelLabel = 'درخواست خرید';
+    protected static ?string $pluralModelLabel = 'درخواست‌های خرید';
     protected static ?string $slug = 'purchase-requests';
     protected static ?int $navigationSort = 81;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

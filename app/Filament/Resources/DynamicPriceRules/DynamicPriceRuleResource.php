@@ -11,6 +11,7 @@ class DynamicPriceRuleResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
     protected static ?string $navigationLabel = 'قوانین قیمت پویا';
     protected static ?string $modelLabel = 'قانون قیمت';
+    protected static ?string $pluralModelLabel = 'قانون‌های قیمت';
     protected static ?string $slug = 'dynamic-price-rules';
     protected static ?int $navigationSort = 66;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

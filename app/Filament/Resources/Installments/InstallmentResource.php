@@ -23,6 +23,7 @@ class InstallmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'اقساط';
     protected static ?string $modelLabel = 'قسط';
+    protected static ?string $pluralModelLabel = 'قسط‌ها';
     protected static ?string $slug = 'installments';
     protected static ?int $navigationSort = 23;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

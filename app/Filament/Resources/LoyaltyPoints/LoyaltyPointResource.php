@@ -19,6 +19,7 @@ class LoyaltyPointResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-star';
     protected static ?string $navigationLabel = 'امتیاز وفاداری';
     protected static ?string $modelLabel = 'امتیاز وفاداری';
+    protected static ?string $pluralModelLabel = 'امتیازهای وفاداری';
     protected static ?string $slug = 'loyalty-points';
     protected static ?int $navigationSort = 26;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

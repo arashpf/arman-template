@@ -11,6 +11,7 @@ class InboundWebhookEventResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox-arrow-down';
     protected static ?string $navigationLabel = 'رویدادهای وب‌هوک ورودی';
     protected static ?string $modelLabel = 'رویداد وب‌هوک';
+    protected static ?string $pluralModelLabel = 'رویدادهای وب‌هوک';
     protected static ?string $slug = 'inbound-webhook-events';
     protected static ?int $navigationSort = 92;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

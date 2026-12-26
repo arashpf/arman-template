@@ -11,6 +11,7 @@ class VendorPayoutResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-down-tray';
     protected static ?string $navigationLabel = 'تسویه فروشندگان';
     protected static ?string $modelLabel = 'تسویه';
+    protected static ?string $pluralModelLabel = 'تسویه‌ها';
     protected static ?string $slug = 'vendor-payouts';
     protected static ?int $navigationSort = 62;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

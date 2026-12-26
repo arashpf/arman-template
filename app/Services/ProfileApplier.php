@@ -84,6 +84,7 @@ class ProfileApplier
             $categoryIds[$category['type'] ?? 'both'] = $row->id;
         }
         foreach ((array) ($profile['pages'] ?? []) as $page) {
+            if (!$force && self::demoDeleted('page', (string) $page['slug'], $siteId)) continue;
             $values = [
                 'title'=>$page['title'],'excerpt'=>$page['excerpt'] ?? null,
                 'body'=>$page['body'] ?? null,'blocks'=>$page['blocks'] ?? null,
@@ -108,6 +109,7 @@ class ProfileApplier
             }
         }
         foreach ((array) ($profile['products'] ?? []) as $product) {
+            if (!$force && self::demoDeleted('product', (string) $product['slug'], $siteId)) continue;
             $values = [
                 'title'=>$product['title'],'excerpt'=>$product['excerpt'] ?? null,
                 'description'=>$product['description'] ?? '<p>توضیحات را از پنل مدیریت ویرایش کنید.</p>',
@@ -122,6 +124,7 @@ class ProfileApplier
             elseif ($force) { $existing->update($values); $summary['products']++; }
         }
         foreach ((array) ($profile['articles'] ?? []) as $article) {
+            if (!$force && self::demoDeleted('article', (string) $article['slug'], $siteId)) continue;
             $existing = Article::withoutGlobalScope('site')->where('site_id', $siteId)->where('slug', $article['slug'])->first();
             if (!$existing) {
                 Article::create([...$article,'is_published'=>true,'published_at'=>now(),'site_id'=>$siteId,
@@ -130,6 +133,7 @@ class ProfileApplier
             }
         }
         foreach ((array) ($profile['showcase'] ?? []) as $item) {
+            if (!$force && self::demoDeleted('showcase', (string) $item['slug'], $siteId)) continue;
             $existing = ShowcaseItem::withoutGlobalScope('site')->where('site_id', $siteId)->where('slug', $item['slug'])->first();
             if (!$existing) {
                 ShowcaseItem::create([...$item,'is_published'=>true,'site_id'=>$siteId]);
@@ -138,6 +142,17 @@ class ProfileApplier
         }
         ActivityLogger::log('profile.applied', null, "پروفایل {$profile['name']} با محتوای نمونه اعمال شد");
         return $summary;
+    }
+    /** fix-110: demo content deleted in the delivery checklist stays deleted. */
+    private static function demoDeleted(string $type, string $slug, ?int $siteId): bool
+    {
+        try {
+            $keys = ["demo_deleted_{$type}_{$slug}"];
+            if ($siteId) $keys[] = "site:{$siteId}:demo_deleted_{$type}_{$slug}";
+            return Setting::whereIn('key', $keys)->where('value', '1')->exists();
+        } catch (\Throwable) {
+            return false;
+        }
     }
     private static function groupFor(string $key): string
     {

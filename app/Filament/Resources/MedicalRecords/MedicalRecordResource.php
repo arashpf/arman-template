@@ -11,6 +11,7 @@ class MedicalRecordResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'پرونده‌های بیمار';
     protected static ?string $modelLabel = 'پرونده';
+    protected static ?string $pluralModelLabel = 'پرونده‌ها';
     protected static ?string $slug = 'medical-records';
     protected static ?int $navigationSort = 74;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

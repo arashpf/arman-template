@@ -12,6 +12,7 @@ class TeamMemberResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
     protected static ?string $navigationLabel = 'تیم';
     protected static ?string $modelLabel = 'عضو تیم';
+    protected static ?string $pluralModelLabel = 'اعضای تیم';
     protected static ?string $slug = 'teammembers';
     protected static ?int $navigationSort = 21;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

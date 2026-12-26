@@ -11,6 +11,7 @@ class PropertyResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-home';
     protected static ?string $navigationLabel = 'املاک';
     protected static ?string $modelLabel = 'ملک';
+    protected static ?string $pluralModelLabel = 'املاک';
     protected static ?string $slug = 'properties';
     protected static ?int $navigationSort = 70;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

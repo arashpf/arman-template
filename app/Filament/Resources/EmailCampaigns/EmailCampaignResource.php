@@ -14,6 +14,7 @@ class EmailCampaignResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
     protected static ?string $navigationLabel = 'کمپین‌های ایمیلی';
     protected static ?string $modelLabel = 'کمپین ایمیلی';
+    protected static ?string $pluralModelLabel = 'کمپین‌های ایمیلی';
     protected static ?string $slug = 'email-campaigns';
     protected static ?int $navigationSort = 12;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

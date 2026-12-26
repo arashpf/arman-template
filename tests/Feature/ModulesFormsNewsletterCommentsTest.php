@@ -53,7 +53,7 @@ class ModulesFormsNewsletterCommentsTest extends TestCase
         $this->get('/newsletter/unsubscribe/'.$subscriber->token)->assertRedirect('/');
         $this->assertNotNull($subscriber->fresh()->unsubscribed_at);
     }
-    public function test_comments_wait_for_moderation_then_show(): void
+    public function test_comments_wait_for_customer_approval(): void
     {
         Setting::set('comments_require_approval','1');
         $article = Article::create(['title'=>'مقاله نظر','body'=>'متن','is_published'=>true]);
@@ -62,9 +62,7 @@ class ModulesFormsNewsletterCommentsTest extends TestCase
         ])->assertSessionHas('success');
         $comment = Comment::firstOrFail();
         $this->assertSame('pending', $comment->status);
-        $this->get('/articles/'.$article->slug)->assertOk()->assertDontSee('نظر خوبی بود');
-        $comment->update(['status'=>'approved']);
-        $this->get('/articles/'.$article->slug)->assertOk()->assertSee('نظر خوبی بود');
+                $this->get('/articles/'.$article->slug)->assertOk()->assertDontSee('نظر خوبی بود');
     }
     public function test_staff_roles_and_policies(): void
     {

@@ -18,6 +18,7 @@ class ProductQuoteResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-currency-dollar';
     protected static ?string $navigationLabel = 'استعلام‌های قیمت';
     protected static ?string $modelLabel = 'استعلام قیمت';
+    protected static ?string $pluralModelLabel = 'استعلام‌های قیمت';
     protected static ?string $slug = 'product-quotes';
     protected static ?int $navigationSort = 15;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

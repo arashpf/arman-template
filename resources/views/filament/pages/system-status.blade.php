@@ -3,7 +3,7 @@
         <x-filament::section>
             <x-slot name="heading">نسخه و به‌روزرسانی</x-slot>
             <ul class="space-y-2 text-sm">
-                <li>نسخه آرمان: <strong>{{ $currentVersion }}</strong></li>
+                <li>نسخه وب‌فورج: <strong>{{ $currentVersion }}</strong></li>
                 <li>آخرین نسخه منتشرشده: <strong>{{ $latestVersion ?? 'نامشخص' }}</strong>
                     @if($updateAvailable === true)<span class="text-warning-600">(به‌روزرسانی موجود است؛ روی سرور اجرا کنید: <code dir="ltr">php artisan arman:update --pull</code>)</span>@endif
                 </li>

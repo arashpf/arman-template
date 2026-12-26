@@ -22,6 +22,7 @@ class CouponResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-ticket';
     protected static ?string $navigationLabel = 'کدهای تخفیف';
     protected static ?string $modelLabel = 'کد تخفیف';
+    protected static ?string $pluralModelLabel = 'کدهای تخفیف';
     protected static ?string $slug = 'coupons';
     protected static ?int $navigationSort = 21;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

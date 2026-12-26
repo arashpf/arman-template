@@ -11,6 +11,7 @@ class LeadStageResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-view-columns';
     protected static ?string $navigationLabel = 'مراحل خط لوله فروش';
     protected static ?string $modelLabel = 'مرحله فروش';
+    protected static ?string $pluralModelLabel = 'مرحله‌های فروش';
     protected static ?string $slug = 'lead-stages';
     protected static ?int $navigationSort = 10;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

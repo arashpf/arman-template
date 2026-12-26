@@ -11,6 +11,7 @@ class ConsultationRequestResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'درخواست‌های مشاوره';
     protected static ?string $modelLabel = 'درخواست مشاوره';
+    protected static ?string $pluralModelLabel = 'درخواست‌های مشاوره';
     protected static ?string $slug = 'consultation-requests';
     protected static ?int $navigationSort = 38;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

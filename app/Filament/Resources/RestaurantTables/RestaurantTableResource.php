@@ -11,6 +11,7 @@ class RestaurantTableResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-qr-code';
     protected static ?string $navigationLabel = 'میزهای رستوران (QR)';
     protected static ?string $modelLabel = 'میز';
+    protected static ?string $pluralModelLabel = 'میزها';
     protected static ?string $slug = 'restaurant-tables';
     protected static ?int $navigationSort = 33;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

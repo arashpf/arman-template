@@ -66,9 +66,26 @@ class DeliveryChecklist extends Page
                         ->maxLength(60)->extraInputAttributes(['dir' => 'ltr', 'style' => 'text-align:left'])
                         ->default(fn () => $this->currentSite() ? ClientAccount::forSite($this->currentSite())?->username : null)
                         ->helperText('هر سایت ورود جدا دارد؛ مشتری با همین نام کاربری وارد /customer می‌شود.'),
-                    Forms\Components\TextInput::make('password')->label('رمز پنل مشتری')->password()->revealable()
+                    // fix111: the saved password is hashed and can never be
+                    // shown; say so clearly with masked dots instead of an
+                    // empty field that looks like nothing was saved.
+                    Forms\Components\Placeholder::make('password_status')->label('وضعیت رمز')
+                        ->content('●●●●●●●● — رمز قبلاً ذخیره شده است و به‌صورت هش‌شده نگهداری می‌شود؛ برای امنیت نمایش داده نمی‌شود.')
+                        ->visible(fn () => $this->currentSite()
+                            && ClientAccount::forSite($this->currentSite()) !== null),
+                    Forms\Components\TextInput::make('password')
+                        ->label(fn () => $this->currentSite()
+                            && ClientAccount::forSite($this->currentSite())
+                            ? 'رمز جدید پنل مشتری (فقط اگر می‌خواهید عوض شود)' : 'رمز پنل مشتری')
+                        ->password()->revealable()
+                        ->placeholder(fn () => $this->currentSite()
+                            && ClientAccount::forSite($this->currentSite())
+                            ? '●●●●●●●● (ذخیره شده — خالی بگذارید تا همان بماند)' : null)
                         ->minLength(8)->maxLength(120)
-                        ->helperText('برای ساخت حساب لازم است؛ برای تغییر نام کاربری خالی بگذارید تا رمز فعلی بماند. رمز هش می‌شود و هیچ‌جا نمایش داده نمی‌شود.'),
+                        ->helperText(fn () => $this->currentSite()
+                            && ClientAccount::forSite($this->currentSite())
+                            ? 'رمز فعلی ذخیره شده است؛ این فیلد را خالی بگذارید تا همان رمز بماند، یا رمز جدید بنویسید تا جایگزین شود.'
+                            : 'برای ساخت حساب لازم است (حداقل ۸ حرف). رمز هش می‌شود و هیچ‌جا نمایش داده نمی‌شود.'),
                 ])
                 ->action(fn (array $data) => $this->setClientAccount($data)),
             Action::make('exportPackage')->label('خروجی بسته تحویل (JSON)')
@@ -83,20 +100,44 @@ class DeliveryChecklist extends Page
     public function deleteDemo(string $type, int $id): void
     {
         abort_unless(static::canAccess(), 403);
-        $model = match ($type) {
-            'page' => \App\Models\Page::find($id),
-            'product' => \App\Models\Product::find($id),
+        $class = match ($type) {
+            'page' => \App\Models\Page::class,
+            'product' => \App\Models\Product::class,
             default => null,
         };
+        // fix-110: find the row without the domain-based site scope —
+        // the checklist lists the builder session site's demo content,
+        // which Product::find() could not see on 127.0.0.1, so the
+        // delete hit another site's copy and this site's came back.
+        $model = $class ? $class::withoutGlobalScope('site')->find($id) : null;
         // Only ever delete records that are really demo/sample content.
         $isDemo = $model && (str_contains(strtolower((string) $model->slug), 'demo')
             || str_contains((string) $model->title, 'نمونه'));
-        if (!$isDemo) {
+        $site = $this->currentSite();
+        $belongs = $model && (!$site
+            || (int) $model->site_id === (int) $site->id
+            || ($site->is_primary && $model->site_id === null));
+        if (!$isDemo || !$belongs) {
             Notification::make()->title('این مورد محتوای نمونه نیست و حذف نشد')->danger()->send();
             return;
         }
         $title = (string) $model->title;
-        $model->delete();
+        $slug = (string) $model->slug;
+        // Remove every duplicate of the same demo slug on this site too,
+        // so a second copy cannot resurface in the checklist.
+        // HasUniqueSlug suffixes same-site duplicates (…-demo-2), so
+        // match the suffixed copies as well as the exact slug.
+        $deleted = $class::withoutGlobalScope('site')
+            ->where(fn ($q) => $q->where('slug', $slug)->orWhere('slug', 'like', $slug.'-%'))
+            ->when($site, fn ($q) => $q->where(fn ($w) => $site->is_primary
+                ? $w->where('site_id', $site->id)->orWhereNull('site_id')
+                : $w->where('site_id', $site->id)))
+            ->delete();
+        // Tombstone: re-applying the industry profile must not recreate
+        // demo content the builder deliberately deleted (fix-110).
+        $key = ($site && !$site->is_primary ? "site:{$site->id}:" : '')
+            ."demo_deleted_{$type}_{$slug}";
+        \App\Models\Setting::set($key, '1', 'general');
         \App\Support\ActivityLogger::log('delivery.demo_deleted', null, 'محتوای نمونه حذف شد: '.$title);
         Notification::make()->title('«'.$title.'» حذف شد')->success()->send();
     }

@@ -12,6 +12,7 @@ class BookingServiceResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
     protected static ?string $navigationLabel = 'خدمات قابل رزرو';
     protected static ?string $modelLabel = 'خدمت رزرو';
+    protected static ?string $pluralModelLabel = 'خدمت‌های رزرو';
     protected static ?string $slug = 'booking-services';
     protected static ?int $navigationSort = 36;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

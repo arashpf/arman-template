@@ -12,6 +12,7 @@ class CalendarBookingResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'رزروهای تقویمی';
     protected static ?string $modelLabel = 'رزرو';
+    protected static ?string $pluralModelLabel = 'رزروها';
     protected static ?string $slug = 'calendar-bookings';
     protected static ?int $navigationSort = 37;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

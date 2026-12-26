@@ -20,6 +20,7 @@ class ShippingMethodResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-truck';
     protected static ?string $navigationLabel = 'روش‌های ارسال';
     protected static ?string $modelLabel = 'روش ارسال';
+    protected static ?string $pluralModelLabel = 'روش‌های ارسال';
     protected static ?string $slug = 'shipping-methods';
     protected static ?int $navigationSort = 22;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

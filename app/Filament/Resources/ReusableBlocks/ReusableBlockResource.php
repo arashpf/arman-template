@@ -11,6 +11,7 @@ class ReusableBlockResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
     protected static ?string $navigationLabel = 'بلوک‌های قابل استفاده مجدد';
     protected static ?string $modelLabel = 'بلوک قابل استفاده مجدد';
+    protected static ?string $pluralModelLabel = 'بلوک‌های قابل استفاده مجدد';
     protected static ?string $slug = 'reusable-blocks';
     protected static ?int $navigationSort = 8;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

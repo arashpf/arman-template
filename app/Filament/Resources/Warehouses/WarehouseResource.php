@@ -11,6 +11,7 @@ class WarehouseResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-archive-box';
     protected static ?string $navigationLabel = 'انبارها';
     protected static ?string $modelLabel = 'انبار';
+    protected static ?string $pluralModelLabel = 'انبارها';
     protected static ?string $slug = 'warehouses';
     protected static ?int $navigationSort = 79;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

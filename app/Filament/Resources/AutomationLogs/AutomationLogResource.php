@@ -11,6 +11,7 @@ class AutomationLogResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationLabel = 'لاگ اتوماسیون‌ها';
     protected static ?string $modelLabel = 'لاگ اتوماسیون';
+    protected static ?string $pluralModelLabel = 'لاگ‌های اتوماسیون';
     protected static ?string $slug = 'automation-logs';
     protected static ?int $navigationSort = 14;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

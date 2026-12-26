@@ -11,6 +11,7 @@ class PropertyViewingRequestResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-eye';
     protected static ?string $navigationLabel = 'درخواست‌های بازدید';
     protected static ?string $modelLabel = 'درخواست بازدید';
+    protected static ?string $pluralModelLabel = 'درخواست‌های بازدید';
     protected static ?string $slug = 'property-viewings';
     protected static ?int $navigationSort = 71;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

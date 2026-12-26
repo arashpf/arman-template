@@ -16,6 +16,7 @@ use Filament\PanelProvider;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\HtmlString;
 use Filament\Support\Colors\Color;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -48,7 +49,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('آرمان | استودیو ساخت سایت')
+            ->brandName('وب‌فورج | استودیو ساخت سایت')
+            // fix115: user WF logo (transparent PNG) in sidebar + login, favicon too.
+            ->brandLogo(fn (): HtmlString => new HtmlString(
+                '<span class="wf-brand-lockup"><img src="'.asset('images/webforge-logo.png').'" alt="وب‌فورج"><span>وب‌فورج<small>استودیو ساخت سایت حرفه‌ای</small></span></span>'
+            ))
+            ->brandLogoHeight('2.9rem')
+            ->favicon(asset('images/webforge-favicon.png'))
             ->font('Vazirmatn')
             // fix53: design zoom lock in the builder sidebar tools;
             // same localStorage key as the front-site control. Panel-
@@ -60,7 +67,7 @@ class AdminPanelProvider extends PanelProvider
             )
             ->databaseNotifications()
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::Orange,
                 'gray' => Color::Slate,
             ])
             // v17: clean builder menu — only the site-building flow stays

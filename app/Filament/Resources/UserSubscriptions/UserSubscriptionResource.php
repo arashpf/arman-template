@@ -13,6 +13,7 @@ class UserSubscriptionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
     protected static ?string $navigationLabel = 'اشتراک کاربران';
     protected static ?string $modelLabel = 'اشتراک';
+    protected static ?string $pluralModelLabel = 'اشتراک‌ها';
     protected static ?string $slug = 'user-subscriptions';
     protected static ?int $navigationSort = 64;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

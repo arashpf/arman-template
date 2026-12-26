@@ -12,6 +12,7 @@ class PortfolioItemResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-briefcase';
     protected static ?string $navigationLabel = 'نمونه‌کارها';
     protected static ?string $modelLabel = 'نمونه‌کار';
+    protected static ?string $pluralModelLabel = 'نمونه‌کارها';
     protected static ?string $slug = 'portfolioitems';
     protected static ?int $navigationSort = 20;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

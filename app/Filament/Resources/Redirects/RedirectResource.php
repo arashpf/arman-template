@@ -9,6 +9,7 @@ class RedirectResource extends Resource
     protected static ?string $model = Redirect::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-uturn-right';
     protected static ?string $navigationLabel = 'ریدایرکت‌ها'; protected static ?string $modelLabel = 'ریدایرکت‌ها';
+    protected static ?string $pluralModelLabel = 'ریدایرکت‌ها';
     protected static ?string $slug = 'redirects'; protected static ?int $navigationSort = 40;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function form(Schema $schema): Schema { return $schema->components([

@@ -11,6 +11,7 @@ class AssignmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-pencil-square';
     protected static ?string $navigationLabel = 'تکلیف‌ها';
     protected static ?string $modelLabel = 'تکلیف';
+    protected static ?string $pluralModelLabel = 'تکلیف‌ها';
     protected static ?string $slug = 'assignments';
     protected static ?int $navigationSort = 76;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

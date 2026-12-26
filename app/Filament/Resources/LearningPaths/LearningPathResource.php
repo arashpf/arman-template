@@ -11,6 +11,7 @@ class LearningPathResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-map';
     protected static ?string $navigationLabel = 'مسیرهای یادگیری';
     protected static ?string $modelLabel = 'مسیر یادگیری';
+    protected static ?string $pluralModelLabel = 'مسیرهای یادگیری';
     protected static ?string $slug = 'learning-paths';
     protected static ?int $navigationSort = 75;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

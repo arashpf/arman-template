@@ -11,6 +11,7 @@ class KitchenTicketResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-fire';
     protected static ?string $navigationLabel = 'تیکت‌های آشپزخانه';
     protected static ?string $modelLabel = 'تیکت آشپزخانه';
+    protected static ?string $pluralModelLabel = 'تیکت‌های آشپزخانه';
     protected static ?string $slug = 'kitchen-tickets';
     protected static ?int $navigationSort = 78;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

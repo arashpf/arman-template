@@ -27,6 +27,7 @@ class OrderResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'سفارش‌ها';
     protected static ?string $modelLabel = 'سفارش';
+    protected static ?string $pluralModelLabel = 'سفارش‌ها';
     protected static ?string $slug = 'orders';
     protected static ?int $navigationSort = 20;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

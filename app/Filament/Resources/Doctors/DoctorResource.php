@@ -11,6 +11,7 @@ class DoctorResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-plus';
     protected static ?string $navigationLabel = 'پزشکان';
     protected static ?string $modelLabel = 'پزشک';
+    protected static ?string $pluralModelLabel = 'پزشکان';
     protected static ?string $slug = 'doctors';
     protected static ?int $navigationSort = 72;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

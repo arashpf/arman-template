@@ -11,6 +11,7 @@ class SparePartResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static ?string $navigationLabel = 'قطعات یدکی';
     protected static ?string $modelLabel = 'قطعه یدکی';
+    protected static ?string $pluralModelLabel = 'قطعه‌های یدکی';
     protected static ?string $slug = 'spare-parts';
     protected static ?int $navigationSort = 82;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

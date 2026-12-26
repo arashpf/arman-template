@@ -18,6 +18,7 @@ class WordPressImportRecordResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-down-tray';
     protected static ?string $navigationLabel = 'واردکننده وردپرس';
     protected static ?string $modelLabel = 'رکورد وارد وردپرس';
+    protected static ?string $pluralModelLabel = 'رکوردهای واردشده از وردپرس';
     protected static ?string $slug = 'wordpress-import-records';
     protected static ?int $navigationSort = 60;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

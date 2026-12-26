@@ -11,6 +11,7 @@ class InboundWebhookEndpointResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-down-on-square';
     protected static ?string $navigationLabel = 'وب‌هوک‌های ورودی';
     protected static ?string $modelLabel = 'وب‌هوک ورودی';
+    protected static ?string $pluralModelLabel = 'وب‌هوک‌های ورودی';
     protected static ?string $slug = 'inbound-webhooks';
     protected static ?int $navigationSort = 91;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

@@ -13,6 +13,7 @@ class LeadTaskResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-check-circle';
     protected static ?string $navigationLabel = 'وظایف پیگیری';
     protected static ?string $modelLabel = 'وظیفه پیگیری';
+    protected static ?string $pluralModelLabel = 'وظیفه‌های پیگیری';
     protected static ?string $slug = 'lead-tasks';
     protected static ?int $navigationSort = 11;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

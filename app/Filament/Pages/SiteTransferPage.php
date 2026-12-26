@@ -26,7 +26,7 @@ class SiteTransferPage extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('ورودی JSON')->description('خروجی یک سایت آرمان را اینجا بچسبانید. سکرت‌ها و اسکریپت‌ها هرگز وارد نمی‌شوند.')
+            Section::make('ورودی JSON')->description('خروجی یک سایت وب‌فورج را اینجا بچسبانید. سکرت‌ها و اسکریپت‌ها هرگز وارد نمی‌شوند.')
                 ->schema([
                     Forms\Components\Textarea::make('json')->label('JSON خروجی سایت')->rows(12)->required(),
                     Forms\Components\Toggle::make('force')->label('بازنویسی برگه و منوی هم‌نام موجود'),

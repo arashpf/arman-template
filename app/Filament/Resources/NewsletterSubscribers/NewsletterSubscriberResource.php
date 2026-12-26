@@ -9,6 +9,7 @@ class NewsletterSubscriberResource extends Resource
     protected static ?string $model = NewsletterSubscriber::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
     protected static ?string $navigationLabel = 'مشترکان خبرنامه'; protected static ?string $modelLabel = 'مشترکان خبرنامه';
+    protected static ?string $pluralModelLabel = 'مشترکان خبرنامه';
     protected static ?string $slug = 'newsletter'; protected static ?int $navigationSort = 32;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('newsletter'); }

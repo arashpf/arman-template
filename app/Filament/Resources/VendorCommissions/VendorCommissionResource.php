@@ -11,6 +11,7 @@ class VendorCommissionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationLabel = 'کمیسیون فروشندگان';
     protected static ?string $modelLabel = 'کمیسیون';
+    protected static ?string $pluralModelLabel = 'کمیسیون‌ها';
     protected static ?string $slug = 'vendor-commissions';
     protected static ?int $navigationSort = 61;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

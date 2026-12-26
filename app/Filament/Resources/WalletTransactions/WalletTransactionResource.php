@@ -22,6 +22,7 @@ class WalletTransactionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-wallet';
     protected static ?string $navigationLabel = 'کیف پول مشتریان';
     protected static ?string $modelLabel = 'تراکنش کیف پول';
+    protected static ?string $pluralModelLabel = 'تراکنش‌های کیف پول';
     protected static ?string $slug = 'wallet-transactions';
     protected static ?int $navigationSort = 25;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

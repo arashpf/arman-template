@@ -10,6 +10,7 @@ class ContentTypeResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
     protected static ?string $navigationLabel = 'انواع محتوای سفارشی';
     protected static ?string $modelLabel = 'نوع محتوا';
+    protected static ?string $pluralModelLabel = 'انواع محتوا';
     protected static ?string $slug = 'content-types';
     protected static ?int $navigationSort = 25;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

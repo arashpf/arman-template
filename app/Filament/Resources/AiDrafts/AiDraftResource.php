@@ -15,6 +15,7 @@ class AiDraftResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
     protected static ?string $navigationLabel = 'پیش‌نویس‌های هوش مصنوعی';
     protected static ?string $modelLabel = 'پیش‌نویس AI';
+    protected static ?string $pluralModelLabel = 'پیش‌نویس‌های AI';
     protected static ?string $slug = 'ai-drafts';
     protected static ?int $navigationSort = 39;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

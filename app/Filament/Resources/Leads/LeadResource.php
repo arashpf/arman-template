@@ -14,6 +14,7 @@ class LeadResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
     protected static ?string $navigationLabel = 'لیدها (CRM)';
     protected static ?string $modelLabel = 'لید';
+    protected static ?string $pluralModelLabel = 'لیدها';
     protected static ?string $slug = 'leads';
     protected static ?int $navigationSort = 9;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

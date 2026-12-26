@@ -10,6 +10,7 @@ class BookingRequestResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'درخواست‌های نوبت / رزرو';
     protected static ?string $modelLabel = 'درخواست نوبت';
+    protected static ?string $pluralModelLabel = 'درخواست‌های نوبت';
     protected static ?string $slug = 'booking-requests';
     protected static ?int $navigationSort = 16;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

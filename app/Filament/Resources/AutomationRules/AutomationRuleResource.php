@@ -12,6 +12,7 @@ class AutomationRuleResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
     protected static ?string $navigationLabel = 'اتوماسیون‌ها';
     protected static ?string $modelLabel = 'قاعده اتوماسیون';
+    protected static ?string $pluralModelLabel = 'قاعده‌های اتوماسیون';
     protected static ?string $slug = 'automation-rules';
     protected static ?int $navigationSort = 13;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

@@ -18,6 +18,7 @@ class MediaResource extends Resource
     protected static ?string $navigationLabel = 'رسانه‌ها';
     protected static string|\UnitEnum|null $navigationGroup = 'محتوا و سئو';
     protected static ?string $modelLabel = 'رسانه';
+    protected static ?string $pluralModelLabel = 'رسانه‌ها';
     protected static ?int $navigationSort = 5;
     /** Explicit whitelist. SVG is intentionally not allowed (stored XSS risk). */
     public const ALLOWED_MIME_TYPES = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];

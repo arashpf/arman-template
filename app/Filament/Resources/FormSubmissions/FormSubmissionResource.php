@@ -9,6 +9,7 @@ class FormSubmissionResource extends Resource
     protected static ?string $model = FormSubmission::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox';
     protected static ?string $navigationLabel = 'ارسال‌های فرم'; protected static ?string $modelLabel = 'ارسال‌های فرم';
+    protected static ?string $pluralModelLabel = 'ارسال‌های فرم';
     protected static ?string $slug = 'form-submissions'; protected static ?int $navigationSort = 31;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
     public static function canAccess(): bool { return \App\Support\Modules::enabled('forms'); }

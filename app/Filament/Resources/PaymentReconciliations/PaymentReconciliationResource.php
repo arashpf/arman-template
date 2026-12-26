@@ -19,6 +19,7 @@ class PaymentReconciliationResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-scale';
     protected static ?string $navigationLabel = 'مغایرت پرداخت‌ها';
     protected static ?string $modelLabel = 'مغایرت پرداخت';
+    protected static ?string $pluralModelLabel = 'مغایرت‌های پرداخت';
     protected static ?string $slug = 'payment-reconciliation';
     protected static ?int $navigationSort = 27;
     protected static string|\UnitEnum|null $navigationGroup = 'محصولات و سفارش‌ها';

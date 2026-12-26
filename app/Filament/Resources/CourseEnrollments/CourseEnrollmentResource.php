@@ -12,6 +12,7 @@ class CourseEnrollmentResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
     protected static ?string $navigationLabel = 'دانشجویان دوره‌ها';
     protected static ?string $modelLabel = 'ثبت‌نام دوره';
+    protected static ?string $pluralModelLabel = 'ثبت‌نام‌های دوره';
     protected static ?string $slug = 'course-enrollments';
     protected static ?int $navigationSort = 31;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';

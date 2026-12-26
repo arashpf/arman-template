@@ -11,6 +11,7 @@ class SecurityEventResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-exclamation';
     protected static ?string $navigationLabel = 'رویدادهای امنیتی';
     protected static ?string $modelLabel = 'رویداد امنیتی';
+    protected static ?string $pluralModelLabel = 'رویدادهای امنیتی';
     protected static ?string $slug = 'security-events';
     protected static ?int $navigationSort = 90;
     protected static string|\UnitEnum|null $navigationGroup = 'پیشرفته';
